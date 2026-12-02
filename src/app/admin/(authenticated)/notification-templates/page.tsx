@@ -11,8 +11,8 @@ export default function AdminNotificationTemplatesPage() {
         <p className="text-sm text-ink-tertiary">
           The Email and WhatsApp messages customers receive, grouped by service (each status of a service sends its own
           template) plus the general / system messages shared by every service. Edit the copy with {"{{placeholder}}"}
-          variables and use &quot;Send Test&quot; to check it with sample data. Retired templates are no longer sent and
-          are hidden unless you tick &quot;Show retired templates&quot;.
+          variables and use &quot;Send Test&quot; to check it with sample data. A template you switch off is no longer sent
+          and is hidden unless you tick &quot;Show switched-off templates&quot;.
         </p>
       </div>
       <NotificationTemplatesManager />

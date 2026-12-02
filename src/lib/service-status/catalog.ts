@@ -377,13 +377,13 @@ export const STATUS_CATALOG: CatalogList[] = [
 ];
 
 /** Template events sent outside a status change (reminders), so the catalog test knows they're expected. */
-export const STANDALONE_TEMPLATE_EVENTS = ["SF_04", "SF_29", "EXT_02", "EXT_08", "EXT_23"] as const;
+export const STANDALONE_TEMPLATE_EVENTS = ["SF_04"] as const;
 
 /**
  * Client doc 16 Nov — templates of statuses taken off the lists (the refund steps folded into Cancellation Requested /
  * Partially Cancelled / Cancelled, the visa services' separate "Documents Required", internal-only additional-document
  * uploads, the per-service "User Not Responding" replaced by the common one). Migration 20261116140000 switches their
- * rows off; Admin still lists them under retired templates.
+ * rows off; Admin no longer lists them (client 2 Dec).
  */
 export const RETIRED_STATUS_TEMPLATE_EVENTS = [
   "NV_DOCUMENTS_REQUIRED",
@@ -412,4 +412,8 @@ export const RETIRED_STATUS_TEMPLATE_EVENTS = [
   "OTB_08_ADDITIONAL_DOCUMENTS_VALIDATED",
   "OTB_09_ADDITIONAL_DOCUMENTS_SUBMITTED",
   "RVT_DOCUMENTS_UPLOADED",
+  // Client 2 Dec — nothing sends these (no status, no automation).
+  "EXT_02",
+  "EXT_08",
+  "SF_29",
 ] as const;

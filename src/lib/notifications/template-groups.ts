@@ -5,8 +5,8 @@ import { RETIRED_STATUS_TEMPLATE_EVENTS } from "../service-status/catalog";
  * Client 2026-10-28 ("remove old template and add new template") — the legacy NotificationTemplate events that no
  * code path sends any more, now that every service runs on the client's per-status templates
  * (src/lib/service-status/template-catalog.json). Their rows are set `active = false` by migration
- * 20261028090000_retire_legacy_templates (never deleted) and Admin → Notification Templates hides them unless
- * "Show retired templates" is ticked.
+ * 20261028090000_retire_legacy_templates (never deleted) and Admin → Notification Templates never lists
+ * them (client 2 Dec); "Show switched-off templates" lists only the ones Admin switched off.
  *
  * - DOCUMENT_REJECTED: no trigger anywhere — a rejection is announced by the review round's DOCUMENTS_REQUIRED
  *   message (lead stage) or the service's "Documents Required" status template (booking stage).
@@ -27,6 +27,9 @@ export const RETIRED_NOTIFICATION_EVENTS = [
 
 // Client doc 16 Nov — plus the status templates of statuses taken off the final lists (catalog.ts).
 const RETIRED = new Set<string>([...RETIRED_NOTIFICATION_EVENTS, ...RETIRED_STATUS_TEMPLATE_EVENTS]);
+
+/** Every event Admin no longer lists. */
+export const ALL_RETIRED_EVENTS: string[] = [...RETIRED];
 
 export function isRetiredNotificationEvent(event: string): boolean {
   return RETIRED.has(event);

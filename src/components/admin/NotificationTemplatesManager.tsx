@@ -312,7 +312,7 @@ function TemplateCard({ template, onSaved, usage = EMPTY_USAGE }: { template: Te
     setTogglingActive(true);
     try {
       const updated = await patchJson<TemplateData>(`/api/admin/notification-templates/${template.id}`, { active: !template.active });
-      toast.success(updated.active ? "Enabled." : "Retired: no longer sent, and hidden unless \"Show retired templates\" is ticked.");
+      toast.success(updated.active ? "Enabled." : "Switched off: no longer sent, and hidden unless \"Show switched-off templates\" is ticked.");
       onSaved(updated);
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Couldn't update this template. Please try again.");
@@ -337,7 +337,7 @@ function TemplateCard({ template, onSaved, usage = EMPTY_USAGE }: { template: Te
                 template.active ? "bg-success/10 text-success" : "bg-error/10 text-error"
               )}
             >
-              {template.active ? "Active" : "Retired"}
+              {template.active ? "Active" : "Off"}
             </span>
             <span className="rounded-md bg-accent/10 px-1.5 py-0.5 text-xs text-ink-secondary">
               {TEMPLATE_KIND_OPTIONS.find((option) => option.value === templateKindFor(template.event, usage))?.label}
@@ -458,7 +458,7 @@ function TemplateCoverage({
                         </Button>
                       ) : (
                         <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", template.active ? "bg-success/10 text-success" : "bg-ink-primary/[0.06] text-ink-secondary")}>
-                          {template.active ? (channel === "WHATSAPP" && !template.metaTemplateName ? "Ready (24h chat only)" : "Ready") : "Retired"}
+                          {template.active ? (channel === "WHATSAPP" && !template.metaTemplateName ? "Ready (24h chat only)" : "Ready") : "Off"}
                         </span>
                       )}
                     </td>
@@ -522,7 +522,7 @@ export function NotificationTemplatesManager() {
   const [statusFilter, setStatusFilter] = useState("");
   const [stageFilter, setStageFilter] = useState<"" | "BEFORE_PAYMENT" | "AFTER_PAYMENT">("");
   const [usage, setUsage] = useState<UsageData>(EMPTY_USAGE);
-  // Client 2026-10-28 — only the templates in use by default; retired (switched-off) ones on request.
+  // Client 2026-10-28 — only the templates in use by default; the ones Admin switched off on request.
   const [showRetired, setShowRetired] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   // Client testing 2026-10-09 (D2) — "Create" on the coverage table opens the form for that event + channel.
@@ -783,7 +783,7 @@ export function NotificationTemplatesManager() {
               }}
               className="h-4 w-4 rounded border-hairline accent-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             />
-            Show retired templates
+            Show switched-off templates
           </label>
           <p className="shrink-0 text-xs font-medium text-ink-tertiary sm:px-2" aria-live="polite">
             {filtered.length} template{filtered.length === 1 ? "" : "s"}

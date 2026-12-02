@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { ctaFor, ctaUrlSuffix, withoutLinkPlaceholder } from "./cta";
+import { EVENT_CTA, ctaFor, ctaUrlSuffix, withoutLinkPlaceholder } from "./cta";
 import { writeAudit } from "../audit/log";
 import { getWhatsAppGateway } from "../whatsapp/get-gateway";
 import { dropEmptyPlaceholderLines, renderTemplate, tidyRenderedText, withRequiredLines } from "./render-template";
@@ -34,6 +34,28 @@ function extractOrderedVariableNames(body: string): string[] {
     }
   }
   return ordered;
+}
+
+/** The Meta template's body values in order. Meta rejects an empty value ("-" instead) and any line break or run of spaces in one. */
+export function metaBodyParameters(body: string, variables: Record<string, string>): string[] {
+  return extractOrderedVariableNames(body).map(
+    (name) =>
+      (variables[name] ?? "")
+        .trim()
+        .replace(/\s*[\r\n]+\s*/g, ", ")
+        .replace(/\s{2,}/g, " ") || "-"
+  );
+}
+
+/** The dynamic part of the Meta template's URL button, undefined when the template has none (its link is in the text). */
+export function metaButtonSuffix(event: string, variables: Record<string, string>, template: { body: string; ctaLabel?: string | null; ctaLink?: string | null }): string | undefined {
+  const buttonVariable = template.ctaLabel?.trim() && template.ctaLink?.trim() ? template.ctaLink.trim() : EVENT_CTA[event]?.variable;
+  if (!buttonVariable || extractOrderedVariableNames(template.body).includes(buttonVariable)) return undefined;
+  const cta = ctaFor(event, variables, template);
+  const suffix = cta ? ctaUrlSuffix(cta.url) : null;
+  if (suffix) return suffix;
+  const reference = (variables.booking_id ?? variables.bookingId ?? variables.leadReference ?? "").trim();
+  return `track${reference ? `?ref=${encodeURIComponent(reference)}` : ""}`;
 }
 
 /**
@@ -108,21 +130,14 @@ export async function sendNotificationWhatsApp(input: SendNotificationWhatsAppIn
       return;
     }
 
-    const orderedVariableNames = extractOrderedVariableNames(template.body);
-    // Meta rejects an empty parameter — a blank value goes as "-".
-    const bodyParameters = orderedVariableNames.map((name) => variables[name]?.trim() || "-");
+    const bodyParameters = metaBodyParameters(template.body, variables);
 
     const gateway = getWhatsAppGateway();
     // A body without the link placeholder means the Meta template carries the link as its
     // URL button (https://tripnexio.com/{{1}}) — send the dynamic part for it.
     // Client 2026-10-23 audit — a template whose button link is blank (e.g. nothing to pay yet) still needs a value for
     // Meta's URL button: Track Status with the reference filled in.
-    const buttonUrlSuffix =
-      cta && !new RegExp(`\\{\\{\\s*${cta.variable}\\s*\\}\\}`).test(template.body)
-        ? (ctaUrlSuffix(cta.url) ?? undefined)
-        : !cta && template.ctaLink?.trim()
-          ? `track${variables.booking_id?.trim() ? `?ref=${encodeURIComponent(variables.booking_id.trim())}` : ""}`
-          : undefined;
+    const buttonUrlSuffix = metaButtonSuffix(event, variables, template);
     const templateName = template.metaTemplateName;
     const result = await withOneRetry(() =>
       gateway.sendTemplateMessage(to, {
