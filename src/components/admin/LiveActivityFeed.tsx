@@ -204,7 +204,7 @@ export function LiveActivityFeed() {
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <LeadStatusBadge status={lead.status} />
+                    <LeadStatusBadge status={lead.status} serviceType={lead.serviceType} />
                     <span className="whitespace-nowrap text-xs text-ink-tertiary">{formatDateTime(lead.createdAt)}</span>
                   </div>
                 </>

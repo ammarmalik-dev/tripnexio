@@ -14,6 +14,7 @@ import { DateRangeFilter } from "./DateRangeFilter";
 import { useDateRangeFilter } from "./useDateRangeFilter";
 import { ExportCsvButton } from "./ExportCsvButton";
 import { ListRefreshButton, ListToolbar } from "./ListToolbar";
+import { isQuotedService } from "@/lib/quotations/quoted-services";
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_OPTIONS } from "@/lib/crm/labels";
 import { ListPagination } from "./ListPagination";
 import { usePaginationState } from "./usePagination";
@@ -261,7 +262,7 @@ export function QuotationsTable() {
           className={cn(fieldControlClass, fieldBorderClass(false), "h-9 w-auto min-w-[120px] max-w-[11rem] text-sm")}
         >
           <option value="">All services</option>
-          {SERVICE_TYPE_OPTIONS.map((option) => (
+          {SERVICE_TYPE_OPTIONS.filter((option) => isQuotedService(option.value)).map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

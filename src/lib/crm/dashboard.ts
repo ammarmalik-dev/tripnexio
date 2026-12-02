@@ -1,3 +1,4 @@
+import { QUOTED_SERVICES, isQuotedService } from "../quotations/quoted-services";
 import { ABANDONED_DRAFT_SOURCE } from "../leads/abandoned-draft";
 import { db } from "../db";
 import { leadReference } from "../leads/reference";
@@ -166,18 +167,19 @@ const TRAVEL_DATE_TERMINAL_STATUSES = ["CONVERTED", "LOST", "CLOSED"] as const;
 export async function getSalesOverview(period: DashboardPeriod, allowedServiceTypes?: ServiceScope): Promise<SalesOverview> {
   const createdInPeriod = { createdAt: { gte: period.startDate, lte: period.endDate } };
   const leadScope = allowedServiceTypes ? { serviceType: { in: allowedServiceTypes } } : {};
-  const leadRelationScope = allowedServiceTypes ? { lead: { serviceType: { in: allowedServiceTypes } } } : {};
+  // J3 — only quoted services have quotations (the priced row behind a direct payment link is not one).
+  const quoteScope = { lead: { serviceType: { in: (allowedServiceTypes ?? QUOTED_SERVICES).filter(isQuotedService) } } };
 
   const [leadGroups, quotationsCreated, acceptedQuotations, paymentStatusGroups] = await Promise.all([
     // Grouping by both status and temperature in one query (rather than two
     // separate groupBy calls) — same connection-pool-pressure reasoning as
     // the rest of this file.
     db.lead.groupBy({ by: ["status", "temperature"], where: { ...createdInPeriod, ...leadScope }, _count: { _all: true } }),
-    db.quotation.count({ where: { ...createdInPeriod, ...leadRelationScope } }),
+    db.quotation.count({ where: { ...createdInPeriod, ...quoteScope } }),
     // Approximation: Quotation has no separate "acceptedAt" timestamp, so
     // this counts quotations created in the period that are currently
     // selected — not necessarily selected within the period itself.
-    db.quotation.count({ where: { ...createdInPeriod, isSelected: true, ...leadRelationScope } }),
+    db.quotation.count({ where: { ...createdInPeriod, isSelected: true, ...quoteScope } }),
     db.payment.groupBy({
       by: ["status"],
       where: { ...createdInPeriod, ...(allowedServiceTypes ? { booking: { lead: { serviceType: { in: allowedServiceTypes } } } } : {}) },
@@ -391,7 +393,6 @@ export async function getRevenueTrend(allowedServiceTypes?: ServiceScope): Promi
  * count of things created in a date range.
  */
 /** Client doc 16 Nov (J3 / J8) — the services quoted by Operations. */
-const QUOTED_SERVICES: ServiceType[] = ["FLIGHT_SPECIAL_FARE", "VISA_CHANGE", "VISA_EXTENSION"];
 
 export async function getOperationsOverview(allowedServiceTypes?: ServiceScope): Promise<OperationsOverview> {
   const bookingLeadScope = allowedServiceTypes ? { lead: { serviceType: { in: allowedServiceTypes } } } : {};
@@ -419,7 +420,7 @@ export async function getOperationsOverview(allowedServiceTypes?: ServiceScope):
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
   const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000 - 1);
-  const quoteLeadScope = { serviceType: { in: (allowedServiceTypes ?? QUOTED_SERVICES).filter((type) => QUOTED_SERVICES.includes(type)) } };
+  const quoteLeadScope = { serviceType: { in: (allowedServiceTypes ?? QUOTED_SERVICES).filter(isQuotedService) } };
   const todayTasks = await db.task.count({ where: { status: { in: ["OPEN", "IN_PROGRESS"] }, dueDate: { lte: endOfToday }, ...(allowedServiceTypes ? { serviceType: { in: allowedServiceTypes } } : {}) } });
   const onHold = await db.booking.count({ where: { ...bookingLeadScope, serviceStatus: { systemEvent: "ON_HOLD" } } });
   const awaitingQuotations = await db.lead.count({ where: { ...quoteLeadScope, status: { notIn: ["CONVERTED", "LOST", "CLOSED"] }, quotations: { none: { isDraft: false } } } });

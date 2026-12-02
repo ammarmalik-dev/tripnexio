@@ -9,7 +9,7 @@ export default function AdminPnlReportPage() {
       <div>
         <h1 className="text-xl font-semibold text-ink-heading">P&amp;L Report</h1>
         <p className="text-sm text-ink-tertiary">
-          Revenue, vendor cost, margin, and expenses for a selected date range. Reporting only — see Expenses to
+          Gross sale, coupon discount, net sale, vendor cost, gateway fee, and expenses for a selected date range. Reporting only — see Expenses to
           record new operating costs.
         </p>
       </div>

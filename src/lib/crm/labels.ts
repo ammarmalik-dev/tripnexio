@@ -47,6 +47,12 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   CLOSED: "Closed",
 };
 
+/** J3 — New Visa / OTB / Return Ticket have no quotation: their accepted stage is an unpaid payment link. */
+export function leadStatusLabel(status: LeadStatus, serviceType: ServiceType): string {
+  const direct = serviceType === "NEW_VISA" || serviceType === "OTB" || serviceType === "RETURN_TICKET";
+  return LEAD_STATUS_LABELS[direct && (status === "QUOTATION_ACCEPTED" || status === "QUOTATION_CREATED") ? "PAYMENT_PENDING" : status];
+}
+
 export const LEAD_STATUS_OPTIONS: { value: LeadStatus; label: string }[] = (
   Object.entries(LEAD_STATUS_LABELS) as [LeadStatus, string][]
 ).map(([value, label]) => ({ value, label }));

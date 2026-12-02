@@ -1,16 +1,15 @@
-import type { Prisma } from "@/generated/prisma/client";
-import { quotationPaymentWhere } from "@/lib/quotations/payment-filter";
+import { quotationListWhere } from "@/lib/quotations/list-where";
 import type { NextRequest } from "next/server";
 import { quotationListQuerySchema } from "@/lib/validation/quotation-query-schema";
 import { jsonError } from "@/lib/api/respond";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/require-permission";
 import { exportScopedSession } from "@/lib/auth/service-actions";
-import { serviceTypeCondition, isServiceScopeUnrestricted } from "@/lib/auth/service-scope";
+import { hasPermission } from "@/lib/auth/permissions";
 import { leadReference } from "@/lib/leads/reference";
 import { csvExportResponse, EXPORT_QUERY_TAKE, exportFiltersFromSearchParams } from "@/lib/csv/export-guard";
 import { SERVICE_TYPE_LABELS } from "@/lib/crm/labels";
-import { QUOTATION_STATUS_LABELS, quotationStatus, quotationStatusWhere } from "@/lib/quotations/status";
+import { QUOTATION_STATUS_LABELS, quotationStatus } from "@/lib/quotations/status";
 
 /**
  * Step 54 — CSV export for the standalone Quotations list, respecting the
@@ -28,32 +27,10 @@ export async function GET(request: NextRequest) {
   if (!parsed.success) {
     return jsonError(400, "Invalid query parameters.", parsed.error.flatten().fieldErrors);
   }
-  const { serviceType, status, search, dateFrom, dateTo } = parsed.data;
   const now = new Date();
-
-  const where: Prisma.QuotationWhereInput = {
-    AND: [quotationPaymentWhere(parsed.data.paymentStatus), quotationStatusWhere(status, now)],
-    ...(dateFrom || dateTo
-      ? { createdAt: { ...(dateFrom ? { gte: new Date(dateFrom) } : {}), ...(dateTo ? { lte: new Date(dateTo) } : {}) } }
-      : {}),
-    ...(serviceType || search || !isServiceScopeUnrestricted(exportSession)
-      ? {
-          lead: {
-            ...serviceTypeCondition(exportSession, serviceType),
-            ...(search
-              ? {
-                  customer: {
-                    OR: [
-                      { name: { contains: search, mode: "insensitive" as const } },
-                      { mobile: { contains: search, mode: "insensitive" as const } },
-                    ],
-                  },
-                }
-              : {}),
-          },
-        }
-      : {}),
-  };
+  const where = quotationListWhere(exportSession, parsed.data, now);
+  // Vendor cost and margin are internal — the same rule as the list.
+  const canViewMargin = hasPermission(auth.session, "vendors.viewCost") || hasPermission(auth.session, "finance.manage");
 
   const quotations = await db.quotation.findMany({
     take: EXPORT_QUERY_TAKE,
@@ -75,7 +52,7 @@ export async function GET(request: NextRequest) {
       { key: "customerName", header: "Customer Name", value: (row) => row.lead.customer.name },
       { key: "customerMobile", header: "Customer Mobile", value: (row) => row.lead.customer.mobile },
       { key: "sellingPrice", header: "Selling Price", value: (row) => Number(row.sellingPrice) },
-      { key: "margin", header: "Margin (internal)", value: (row) => Number(row.margin) },
+      ...(canViewMargin ? [{ key: "margin", header: "Margin (internal)", value: (row: (typeof quotations)[number]) => Number(row.margin) }] : []),
       { key: "createdAt", header: "Created At", value: (row) => row.createdAt.toISOString() },
     ],
   });

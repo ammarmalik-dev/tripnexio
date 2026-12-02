@@ -3,6 +3,7 @@ import { hasPermission } from "../auth/permissions";
 import { isServiceScopeUnrestricted, serviceTypeCondition } from "../auth/service-scope";
 import type { StaffSession } from "../auth/staff-session";
 import { leadReference } from "../leads/reference";
+import { QUOTED_SERVICES } from "../quotations/quoted-services";
 import { quotationStatus } from "../quotations/status";
 import { syncExpiredQuotations } from "../quotations/sync-expiry";
 import { toWhatsAppId } from "../whatsapp/phone";
@@ -102,7 +103,7 @@ export async function loadCustomer360(session: StaffSession, customerId: string)
       orderBy: { createdAt: "desc" },
     }),
     // An empty `in` list / empty OR matches nothing, so a gated-off section just yields [].
-    db.quotation.findMany({ where: { leadId: { in: canSee.quotations ? leadIds : [] } }, orderBy: { createdAt: "desc" } }),
+    db.quotation.findMany({ where: { leadId: { in: canSee.quotations ? leadIds : [] }, lead: { serviceType: { in: QUOTED_SERVICES } } }, orderBy: { createdAt: "desc" } }),
   ]);
   const quotations = await syncExpiredQuotations(rawQuotations);
 

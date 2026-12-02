@@ -68,10 +68,17 @@ function StatusBadge({ status }: { status: RunStatus | "NEVER_RUN" }) {
   );
 }
 
+/** A nested summary (e.g. sent per campaign) reads "a 1, b 2"; an empty one "0". */
+function summaryValue(value: unknown): string {
+  if (value === null || typeof value !== "object") return String(value);
+  const entries = Object.entries(value);
+  return entries.length === 0 ? "0" : entries.map(([key, inner]) => `${key} ${summaryValue(inner)}`).join(", ");
+}
+
 function summaryText(summary: Record<string, unknown> | null): string {
   if (!summary) return "";
   return Object.entries(summary)
-    .map(([key, value]) => `${key}: ${value}`)
+    .map(([key, value]) => `${key}: ${summaryValue(value)}`)
     .join(" · ");
 }
 

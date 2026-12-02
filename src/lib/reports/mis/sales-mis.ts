@@ -1,3 +1,4 @@
+import { QUOTED_SERVICES } from "../../quotations/quoted-services";
 import { db } from "../../db";
 import { bookingScopeWhere, leadScopeWhere, round2 } from "../scope";
 import { LEAD_REPORT_FILTERS, type ReportCell, type ReportColumn, type ReportDefinition, type ReportFilters, type ReportResult } from "../types";
@@ -62,7 +63,7 @@ async function run(filters: ReportFilters): Promise<ReportResult> {
     _count: { _all: true },
   });
   const quotes = await db.quotation.findMany({
-    where: { isDraft: false, sentAt: range, lead: leadScope },
+    where: { AND: [{ lead: leadScope }, { lead: { serviceType: { in: QUOTED_SERVICES } } }], isDraft: false, sentAt: range },
     select: { leadId: true },
   });
   const bookings = await db.booking.findMany({

@@ -398,10 +398,12 @@ function EmployeeCouponCapCard() {
     <div className="flex max-w-md flex-col gap-3 rounded-xl border border-hairline bg-surface-1 p-5">
       <h2 className="text-sm font-semibold text-ink-heading">Employee Coupon Cap</h2>
       <p className="text-xs text-ink-tertiary">
-        The maximum discount any Employee-category coupon can apply, regardless of its own configured value. Currently ₹500 per ADMIN.md §25.
+        The maximum discount any Employee-category coupon can apply, regardless of its own configured value.
       </p>
       <div className="flex items-end gap-2">
-        <TextField label="Cap (₹)" name="employeeCouponCap" type="number" step="0.01" value={cap} onChange={(event) => setCap(event.target.value)} disabled={saving} className="flex-1" />
+        <div className="flex-1">
+          <TextField label="Cap (₹)" name="employeeCouponCap" type="number" step="0.01" value={cap} onChange={(event) => setCap(event.target.value)} disabled={saving} />
+        </div>
         <Button type="button" size="sm" onClick={() => void handleSave()} isLoading={saving} disabled={cap === savedCap || cap.trim() === ""}>
           Save
         </Button>

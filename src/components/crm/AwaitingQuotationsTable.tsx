@@ -180,7 +180,7 @@ export function AwaitingQuotationsTable() {
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap text-ink-secondary">{SERVICE_TYPE_LABELS[item.serviceType]}</td>
                   <td className="px-3 py-3">
-                    <LeadStatusBadge status={item.status} />
+                    <LeadStatusBadge status={item.status} serviceType={item.serviceType} />
                   </td>
                   <td className="px-3 py-3">
                     <span className="inline-flex items-center whitespace-nowrap rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">

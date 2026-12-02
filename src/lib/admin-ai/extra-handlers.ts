@@ -7,7 +7,7 @@ import { getBookingTimeline } from "@/lib/audit/booking-timeline";
 import { getAuditTimeline } from "@/lib/audit/timeline";
 import { REPORTS } from "@/lib/reports/registry";
 import { leadReference, parseLeadReference } from "@/lib/leads/reference";
-import { SERVICE_TYPE_LABELS, LEAD_STATUS_LABELS } from "@/lib/crm/labels";
+import { SERVICE_TYPE_LABELS, LEAD_STATUS_LABELS, leadStatusLabel } from "@/lib/crm/labels";
 import type { LeadStatus, LeadTemperature, ServiceType } from "@/generated/prisma/enums";
 import type { HandlerResult } from "./handlers";
 
@@ -228,7 +228,7 @@ export async function leadList(param: string | null, ctx: CommandContext): Promi
       lead: leadReference(lead),
       customer: lead.customer.name,
       service: SERVICE_TYPE_LABELS[lead.serviceType],
-      status: LEAD_STATUS_LABELS[lead.status],
+      status: leadStatusLabel(lead.status, lead.serviceType),
       temperature: lead.temperature,
       source: lead.source,
       poc: lead.assignedStaff?.name ?? "Unassigned",

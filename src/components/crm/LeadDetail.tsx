@@ -338,6 +338,7 @@ export function LeadDetail({
         status={
           <LeadStatusControl
             leadId={lead.id}
+            serviceType={lead.serviceType}
             status={lead.status}
             onChanged={(status) => setLead((current) => (current ? { ...current, status } : current))}
           />

@@ -1,7 +1,5 @@
-import { quotationPaymentWhere } from "@/lib/quotations/payment-filter";
-import { leadOwnershipWhere, seesAllForViewing } from "@/lib/auth/ownership";
+import { quotationListWhere } from "@/lib/quotations/list-where";
 import { fillFlightLeadFromQuote } from "@/lib/special-fare/fill-lead-from-quote";
-import { entrySourceWhere } from "@/lib/leads/entry-source";
 import { resolveLeadSubServiceCodes, vendorSubServiceProblem } from "@/lib/vendors/sub-service-scope";
 import { specialFarePaxCounts, specialFareTotals } from "@/lib/special-fare/pax-counts";
 import { resolveFlightRoute } from "@/lib/special-fare/flight-route";
@@ -19,7 +17,7 @@ import { writeAudit } from "@/lib/audit/log";
 import { syncExpiredQuotations } from "@/lib/quotations/sync-expiry";
 import { requirePermission } from "@/lib/auth/require-permission";
 import { hasPermission } from "@/lib/auth/permissions";
-import { assertServiceAccess, serviceTypeCondition, isServiceScopeUnrestricted } from "@/lib/auth/service-scope";
+import { assertServiceAccess } from "@/lib/auth/service-scope";
 import { assertServiceAction } from "@/lib/auth/service-actions";
 import { computeSellingPrice, isFlightQuote, supportsItinerary } from "@/lib/quotations/pricing";
 import { quotationMargin, resolvePaxCosting, usesPaxCosting } from "@/lib/quotations/pax-costing";
@@ -37,7 +35,7 @@ import { serviceDetailsLine } from "@/lib/crm/service-details";
 import { countryFlagEmoji } from "@/lib/countries/flag";
 import { processingLabel, resolveSubServices } from "@/lib/crm/list-labels";
 import { assertOwnsEntity } from "@/lib/auth/ownership-entity";
-import { quotationStatus, quotationStatusWhere } from "@/lib/quotations/status";
+import { quotationStatus } from "@/lib/quotations/status";
 
 /**
  * The list's status is derived live (src/lib/quotations/status.ts), WITHOUT persisting an expiry or firing a
@@ -73,55 +71,12 @@ export async function GET(request: NextRequest) {
   if (!parsed.success) {
     return jsonError(400, "Invalid query parameters.", parsed.error.flatten().fieldErrors);
   }
-  const { serviceType, status, search, dateFrom, dateTo, assignedStaffId, countryId, travelFrom, travelTo, sort, page, pageSize } = parsed.data;
-  const leadFilter: Prisma.LeadWhereInput = {
-    ...entrySourceWhere(parsed.data.entrySource),
-    ...(assignedStaffId ? { assignedStaffId: assignedStaffId === "unassigned" ? null : assignedStaffId } : {}),
-    ...(countryId ? { countryId } : {}),
-    ...(travelFrom || travelTo
-      ? {
-          travelDate: {
-            ...(travelFrom ? { gte: new Date(`${travelFrom}T00:00:00Z`) } : {}),
-            ...(travelTo ? { lte: new Date(`${travelTo}T00:00:00Z`) } : {}),
-          },
-        }
-      : {}),
-  };
-  const hasLeadFilter = Object.keys(leadFilter).length > 0;
+  const { sort, page, pageSize } = parsed.data;
   // Vendor cost and margin are internal: only staff with vendors.viewCost or finance.manage see them (CLAUDE.md).
   const canViewMargin = hasPermission(auth.session, "vendors.viewCost") || hasPermission(auth.session, "finance.manage");
   const now = new Date();
 
-  // Built as one `lead` sub-filter (rather than spreading two separately
-  // shaped `{ lead: ... }` objects into `where`) so a serviceType filter and
-  // a search term combine correctly instead of one silently overwriting the
-  // other's `lead` key.
-  const where: Prisma.QuotationWhereInput = {
-    AND: [quotationPaymentWhere(parsed.data.paymentStatus), quotationStatusWhere(status, now)],
-    ...(dateFrom || dateTo
-      ? { createdAt: { ...(dateFrom ? { gte: new Date(dateFrom) } : {}), ...(dateTo ? { lte: new Date(dateTo) } : {}) } }
-      : {}),
-    ...(serviceType || search || hasLeadFilter || !isServiceScopeUnrestricted(auth.session) || !seesAllForViewing(auth.session)
-      ? {
-          lead: {
-            // Client testing 2026-10-09 (E7) — staff see quotations of their own + unassigned leads.
-            ...leadOwnershipWhere(auth.session),
-            ...serviceTypeCondition(auth.session, serviceType),
-            ...leadFilter,
-            ...(search
-              ? {
-                  customer: {
-                    OR: [
-                      { name: { contains: search, mode: "insensitive" as const } },
-                      { mobile: { contains: search, mode: "insensitive" as const } },
-                    ],
-                  },
-                }
-              : {}),
-          },
-        }
-      : {}),
-  };
+  const where = quotationListWhere(auth.session, parsed.data, now);
 
   const [total, quotations] = await Promise.all([
     db.quotation.count({ where }),

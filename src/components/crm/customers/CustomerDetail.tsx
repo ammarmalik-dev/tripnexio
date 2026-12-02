@@ -242,7 +242,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
                       </td>
                       <td className={cn(tdClass, "text-ink-secondary")}>{SERVICE_TYPE_LABELS[lead.serviceType]}</td>
                       <td className={tdClass}>
-                        <LeadStatusBadge status={lead.status} />
+                        <LeadStatusBadge status={lead.status} serviceType={lead.serviceType} />
                       </td>
                       <td className={cn(tdClass, "text-ink-secondary")}>{lead.source ?? "—"}</td>
                       <td className={cn(tdClass, "text-ink-tertiary")}>{formatCrmDate(lead.createdAt)}</td>

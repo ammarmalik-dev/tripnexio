@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
-import { LEAD_STATUS_LABELS } from "@/lib/crm/labels";
-import type { LeadStatus } from "../../generated/prisma/enums";
+import { leadStatusLabel } from "@/lib/crm/labels";
+import type { LeadStatus, ServiceType } from "../../generated/prisma/enums";
 
 const STATUS_STYLES: Record<LeadStatus, string> = {
   NEW: "bg-accent/10 text-accent-on-light",
@@ -16,7 +16,7 @@ const STATUS_STYLES: Record<LeadStatus, string> = {
   CLOSED: "bg-error/10 text-error",
 };
 
-export function LeadStatusBadge({ status }: { status: LeadStatus }) {
+export function LeadStatusBadge({ status, serviceType }: { status: LeadStatus; serviceType: ServiceType }) {
   return (
     <span
       className={cn(
@@ -24,7 +24,7 @@ export function LeadStatusBadge({ status }: { status: LeadStatus }) {
         STATUS_STYLES[status]
       )}
     >
-      {LEAD_STATUS_LABELS[status]}
+      {leadStatusLabel(status, serviceType)}
     </span>
   );
 }

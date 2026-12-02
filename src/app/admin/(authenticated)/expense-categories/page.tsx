@@ -9,8 +9,7 @@ export default function AdminExpenseCategoriesPage() {
       <div>
         <h1 className="text-xl font-semibold text-ink-heading">Expense Categories</h1>
         <p className="text-sm text-ink-tertiary">
-          The dropdown options staff pick from when recording an expense. Seeded with ADMIN.md&apos;s own locked
-          starter list — add or disable more as needed.
+          The dropdown options staff pick from when recording an expense. Add or disable categories as needed.
         </p>
       </div>
       <ExpenseCategoriesManager />

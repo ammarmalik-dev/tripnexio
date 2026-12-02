@@ -7,7 +7,7 @@ import { exportScopedSession } from "@/lib/auth/service-actions";
 import { leadListWhere } from "@/lib/leads/list-where";
 import { leadReference } from "@/lib/leads/reference";
 import { csvExportResponse, EXPORT_QUERY_TAKE, exportFiltersFromSearchParams } from "@/lib/csv/export-guard";
-import { SERVICE_TYPE_LABELS, LEAD_STATUS_LABELS } from "@/lib/crm/labels";
+import { SERVICE_TYPE_LABELS, leadStatusLabel } from "@/lib/crm/labels";
 
 /**
  * Step 54 — CSV export for the Leads list, respecting the screen's own
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     columns: [
       { key: "referenceId", header: "Reference", value: (row) => leadReference(row) },
       { key: "service", header: "Service", value: (row) => SERVICE_TYPE_LABELS[row.serviceType] },
-      { key: "status", header: "Status", value: (row) => LEAD_STATUS_LABELS[row.status] },
+      { key: "status", header: "Status", value: (row) => leadStatusLabel(row.status, row.serviceType) },
       { key: "customerName", header: "Customer Name", value: (row) => row.customer.name },
       { key: "customerMobile", header: "Customer Mobile", value: (row) => row.customer.mobile },
       { key: "country", header: "Country", value: (row) => row.country?.name ?? "" },

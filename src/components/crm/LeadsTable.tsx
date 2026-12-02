@@ -524,7 +524,7 @@ export function LeadsTable({ defaultStatus = "", followUpsDue = false }: { defau
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-ink-secondary">{formatTravelDate(lead.travelDate)}</td>
                   <td className="px-3 py-3">
-                    <LeadStatusBadge status={lead.status} />
+                    <LeadStatusBadge status={lead.status} serviceType={lead.serviceType} />
                   </td>
                   <td className="px-3 py-3">
                     <LeadTemperatureBadge temperature={lead.temperature} />
