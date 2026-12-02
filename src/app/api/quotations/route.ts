@@ -33,34 +33,18 @@ import { dispatchStatusNotifications, type StatusNotification } from "@/lib/serv
 import { applyQuotationSentEffects, notifyQuoteReady } from "@/lib/quotations/send-quotation";
 import { normalizeItinerary, supportsMultiSectorItinerary } from "@/lib/quotations/itinerary";
 import { resolveSectorFlight } from "@/lib/special-fare/sector-flight";
-import type { Quotation } from "@/generated/prisma/client";
 import { serviceDetailsLine } from "@/lib/crm/service-details";
 import { countryFlagEmoji } from "@/lib/countries/flag";
 import { processingLabel, resolveSubServices } from "@/lib/crm/list-labels";
 import { assertOwnsEntity } from "@/lib/auth/ownership-entity";
+import { quotationStatus, quotationStatusWhere } from "@/lib/quotations/status";
 
 /**
- * SELECTED/EXPIRED/PENDING is derived — Quotation only stores
- * isSelected/isExpired booleans. Computed live against `validityExpiresAt`
- * (not just the possibly-stale `isExpired` column) — matching
- * isExpiredNow() in src/lib/quotations/sync-expiry.ts — WITHOUT persisting
- * the flip or firing a QUOTE_EXPIRED notification. That write+notify side
- * effect belongs to the dedicated n8n automation job
- * (/api/automation/quote-expiry) or the small, lead-scoped sync already run
- * when opening one lead's own quotations — never a page-load of this
- * standalone list. See this route's own history: an earlier version called
- * syncExpiredQuotations() here on every past-due quotation across the
- * whole table, which in a long-lived dev DB meant one list-page load
- * synchronously sent hundreds of "quote expired" emails before it could
- * even respond — a real production risk if the automation job ever falls
- * behind, not just a dev-environment artifact.
+ * The list's status is derived live (src/lib/quotations/status.ts), WITHOUT persisting an expiry or firing a
+ * QUOTE_EXPIRED notification. That write+notify side effect belongs to the automation job
+ * (/api/automation/quote-expiry) or the small, lead-scoped sync when opening one lead's own quotations — never a
+ * page-load of this standalone list (an earlier version sent hundreds of emails on one list load).
  */
-function quotationStatus(quotation: Pick<Quotation, "isSelected" | "isExpired" | "validityExpiresAt">, now: Date): "SELECTED" | "EXPIRED" | "PENDING" {
-  if (quotation.isSelected) return "SELECTED";
-  const liveExpired = quotation.isExpired || (quotation.validityExpiresAt !== null && quotation.validityExpiresAt < now);
-  if (liveExpired) return "EXPIRED";
-  return "PENDING";
-}
 
 export async function GET(request: NextRequest) {
   const auth = await requirePermission("quotations.view");
@@ -78,7 +62,9 @@ export async function GET(request: NextRequest) {
 
     const quotations = await db.quotation.findMany({ where: { leadId }, orderBy: { createdAt: "desc" } });
     const refreshed = await syncExpiredQuotations(quotations);
-    return jsonSuccess(refreshed);
+    // R1 — the card shows Unpaid until the lead has a successful payment.
+    const paid = (await db.payment.count({ where: { status: "SUCCESS", booking: { leadId } } })) > 0;
+    return jsonSuccess(refreshed.map((quotation) => ({ ...quotation, leadPaid: paid })));
   }
 
   // Standalone list mode (Step 13, audit §3.2) — paginated, filterable,
@@ -106,26 +92,12 @@ export async function GET(request: NextRequest) {
   const canViewMargin = hasPermission(auth.session, "vendors.viewCost") || hasPermission(auth.session, "finance.manage");
   const now = new Date();
 
-  // "EXPIRED"/"PENDING" filter live against validityExpiresAt (not just the
-  // stored isExpired column) — see quotationStatus()'s doc comment above
-  // for why this route never writes isExpired or fires a notification
-  // itself. A selected quotation is never "expired" for filtering purposes
-  // even if its validity window has technically lapsed (selection already
-  // forces isExpired=false and expires every sibling quote instead — see
-  // PATCH /api/quotations/[id]/select).
-  const liveExpiredCondition = { OR: [{ isExpired: true }, { validityExpiresAt: { lt: now } }] };
-
   // Built as one `lead` sub-filter (rather than spreading two separately
   // shaped `{ lead: ... }` objects into `where`) so a serviceType filter and
   // a search term combine correctly instead of one silently overwriting the
   // other's `lead` key.
   const where: Prisma.QuotationWhereInput = {
-    AND: [quotationPaymentWhere(parsed.data.paymentStatus)],
-    ...(status === "SELECTED" ? { isSelected: true } : {}),
-    ...(status === "EXPIRED" ? { isSelected: false, ...liveExpiredCondition } : {}),
-    ...(status === "PENDING"
-      ? { isSelected: false, isExpired: false, OR: [{ validityExpiresAt: null }, { validityExpiresAt: { gte: now } }] }
-      : {}),
+    AND: [quotationPaymentWhere(parsed.data.paymentStatus), quotationStatusWhere(status, now)],
     ...(dateFrom || dateTo
       ? { createdAt: { ...(dateFrom ? { gte: new Date(dateFrom) } : {}), ...(dateTo ? { lte: new Date(dateTo) } : {}) } }
       : {}),
@@ -174,14 +146,15 @@ export async function GET(request: NextRequest) {
   const subServices = await resolveSubServices(
     quotations.map((quotation) => ({ serviceType: quotation.lead.serviceType, details: quotation.lead.details, airline: quotation.airline }))
   );
+  const isPaid = (quotation: (typeof quotations)[number]) => quotation.lead.bookings.some((booking) => booking.payments.length > 0);
   const items = quotations.map((quotation, index) => ({
     id: quotation.id,
     leadId: quotation.leadId,
     leadReferenceId: leadReference(quotation.lead),
     serviceType: quotation.lead.serviceType,
-    status: quotationStatus(quotation, now),
+    status: quotationStatus({ ...quotation, paid: isPaid(quotation) }, now),
     // Client doc 16 Nov (J3) — payment status kept separate from the quotation status.
-    paymentStatus: quotation.isSelected ? (quotation.lead.bookings.some((booking) => booking.payments.length > 0) ? "PAID" : "UNPAID") : null,
+    paymentStatus: quotation.isSelected ? (isPaid(quotation) ? "PAID" : "UNPAID") : null,
     sellingPrice: quotation.sellingPrice,
     // Internal-only — omitted (not just hidden) unless the viewer may see costs.
     margin: canViewMargin ? quotation.margin : null,

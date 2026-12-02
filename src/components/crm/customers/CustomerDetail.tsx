@@ -22,6 +22,7 @@ import { DEFAULT_PAGE_SIZE } from "@/lib/pagination";
 import { PAX_TYPE_LABELS, SERVICE_TYPE_LABELS, TASK_TYPE_LABELS } from "@/lib/crm/labels";
 import { getJson, ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
+import { QUOTATION_STATUS_LABELS, QUOTATION_STATUS_STYLES, type QuotationStatus } from "@/lib/quotations/status";
 import type { Customer360Communication, Customer360Response } from "@/lib/customers/types";
 import { formatCrmDate, formatCrmDateTime, formatMoney } from "./format";
 import { documentTypeLabel } from "@/lib/documents/type-label";
@@ -337,7 +338,7 @@ export function CustomerDetail({ customerId }: { customerId: string }) {
                         ) : null}
                       </td>
                       <td className={tdClass}>
-                        <QuotationState selected={quotation.isSelected} expired={quotation.isExpired} />
+                        <QuotationState status={quotation.status} />
                       </td>
                       <td className={cn(tdClass, "text-ink-tertiary")}>{formatCrmDate(quotation.createdAt)}</td>
                     </tr>
@@ -646,16 +647,10 @@ function ProfileRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function QuotationState({ selected, expired }: { selected: boolean; expired: boolean }) {
-  const label = selected ? "Selected" : expired ? "Expired" : "Open";
-  const style = selected
-    ? "bg-success/10 text-success"
-    : expired
-      ? "bg-ink-primary/[0.06] text-ink-tertiary"
-      : "bg-accent/10 text-accent-on-light";
+function QuotationState({ status }: { status: QuotationStatus }) {
   return (
-    <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium", style)}>
-      {label}
+    <span className={cn("inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium", QUOTATION_STATUS_STYLES[status])}>
+      {QUOTATION_STATUS_LABELS[status]}
     </span>
   );
 }

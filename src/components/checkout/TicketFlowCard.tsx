@@ -13,8 +13,12 @@ export interface TicketFlowView {
   waiting: boolean;
   refundable: number | null;
   newItinerary: string | null;
-  charges: { paid: number; airlineFee: number; serviceCharge: number; gst: number } | null;
+  charges: { paid: number; airlineFee: number; serviceCharge: number; gst: number; passengers?: number; airlineFeePerPax?: number | null; serviceChargePerPax?: number | null } | null;
 }
+
+/** " (₹500 × 2 passengers)" for a per-passenger charge. */
+const perPax = (rate: number | null | undefined, passengers: number | undefined) =>
+  rate != null && passengers && passengers > 1 ? ` (${formatRupees(rate)} × ${passengers} passengers)` : "";
 
 /**
  * Client doc 16 Nov (A12 / A14) — on the booking page: the ticket cancellation quotation (charges and the final
@@ -50,9 +54,9 @@ export function TicketFlowCard({ token, flow, onChanged }: { token: string; flow
           <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm">
             <dt className="text-ink-secondary">Amount paid for these tickets</dt>
             <dd className="text-right text-ink-primary">{formatRupees(flow.charges.paid)}</dd>
-            <dt className="text-ink-secondary">Airline cancellation fee</dt>
+            <dt className="text-ink-secondary">Airline cancellation fee{perPax(flow.charges.airlineFeePerPax, flow.charges.passengers)}</dt>
             <dd className="text-right text-ink-primary">− {formatRupees(flow.charges.airlineFee)}</dd>
-            <dt className="text-ink-secondary">Service charge</dt>
+            <dt className="text-ink-secondary">Service charge{perPax(flow.charges.serviceChargePerPax, flow.charges.passengers)}</dt>
             <dd className="text-right text-ink-primary">− {formatRupees(flow.charges.serviceCharge)}</dd>
             <dt className="text-ink-secondary">GST on service charge</dt>
             <dd className="text-right text-ink-primary">− {formatRupees(flow.charges.gst)}</dd>

@@ -1,18 +1,14 @@
 import { z } from "zod";
+import { QUOTATION_STATUSES } from "../quotations/status";
 import { ServiceType, type ServiceType as ServiceTypeType } from "../../generated/prisma/enums";
 
 const serviceTypeValues = Object.values(ServiceType) as [ServiceTypeType, ...ServiceTypeType[]];
 
-/**
- * "selected/expired/pending" (Step 13's own wording) is derived, not a
- * stored column — Quotation only has isSelected/isExpired booleans. See
- * quotationStatus() in src/app/api/quotations/route.ts for the mapping.
- */
 export const quotationListQuerySchema = z.object({
   /** Client doc 16 Nov (J10) — Website / WhatsApp / Manual. */
   entrySource: z.enum(["WEBSITE", "WHATSAPP", "MANUAL"]).optional(),
   serviceType: z.enum(serviceTypeValues).optional(),
-  status: z.enum(["SELECTED", "EXPIRED", "PENDING"]).optional(),
+  status: z.enum(QUOTATION_STATUSES).optional(),
   /** Client doc 16 Nov (J3) — the payment status, apart from the quotation status. */
   paymentStatus: z.enum(["PAID", "UNPAID"]).optional(),
   search: z.string().trim().min(1).optional(),

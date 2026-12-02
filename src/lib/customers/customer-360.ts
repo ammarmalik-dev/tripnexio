@@ -3,7 +3,8 @@ import { hasPermission } from "../auth/permissions";
 import { isServiceScopeUnrestricted, serviceTypeCondition } from "../auth/service-scope";
 import type { StaffSession } from "../auth/staff-session";
 import { leadReference } from "../leads/reference";
-import { isExpiredNow, syncExpiredQuotations } from "../quotations/sync-expiry";
+import { quotationStatus } from "../quotations/status";
+import { syncExpiredQuotations } from "../quotations/sync-expiry";
 import { toWhatsAppId } from "../whatsapp/phone";
 import type { Prisma } from "../../generated/prisma/client";
 import type {
@@ -172,6 +173,10 @@ export async function loadCustomer360(session: StaffSession, customerId: string)
     }),
   ]);
 
+  // R1 — an accepted quotation reads Unpaid until its lead has a successful payment.
+  const paidBookingIds = new Set(payments.filter((payment) => payment.status === "SUCCESS").map((payment) => payment.bookingId));
+  const paidLeadIds = new Set(bookings.filter((booking) => paidBookingIds.has(booking.id)).map((booking) => booking.leadId));
+
   const paymentIds = payments.map((payment) => payment.id);
   const paymentBookingById = new Map(payments.map((payment) => [payment.id, payment.bookingId]));
   const documentIds = documents.map((document) => document.id);
@@ -315,8 +320,7 @@ export async function loadCustomer360(session: StaffSession, customerId: string)
             couponDiscount: quotation.couponDiscount?.toString() ?? null,
             airline: quotation.airline,
             route: quotation.route,
-            isSelected: quotation.isSelected,
-            isExpired: quotation.isExpired || (!quotation.isSelected && isExpiredNow(quotation)),
+            status: quotationStatus({ ...quotation, paid: paidLeadIds.has(quotation.leadId) }),
             validityExpiresAt: iso(quotation.validityExpiresAt),
             createdAt: quotation.createdAt.toISOString(),
           };

@@ -363,9 +363,9 @@
  {
   "event": "VC_QUOTATION_APPROVED",
   "channel": "EMAIL",
-  "subject": "Your Visa Change quotation is approved",
-  "heading": "Quotation approved",
-  "body": "Hi {{customer_name}},\n\nWe've recorded your approval of the Visa Change quotation.\n\nApplication ID: {{application_id}}\nQuotation reference: {{quotation_id}}\nApproved total: {{currency}} {{total_amount}}\n\nPlease complete payment using the secure link below. Your booking will be confirmed only after successful payment.",
+  "subject": "Your Visa Change quotation is accepted",
+  "heading": "Quotation accepted",
+  "body": "Hi {{customer_name}},\n\nWe've recorded your acceptance of the Visa Change quotation.\n\nApplication ID: {{application_id}}\nQuotation reference: {{quotation_id}}\nAccepted total: {{currency}} {{total_amount}}\n\nPlease complete payment using the secure link below. Your booking will be confirmed only after successful payment.",
   "ctaLabel": "Proceed to Payment",
   "ctaLink": "payment_link"
  },
@@ -800,9 +800,9 @@
  {
   "event": "EXT_05",
   "channel": "EMAIL",
-  "subject": "Visa Extension quotation approved — {{lead_id}}",
+  "subject": "Visa Extension quotation accepted — {{lead_id}}",
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYou approved the quotation for your Visa Extension. Complete payment before {{payment_deadline}}.",
+  "body": "Hi {{customer_name}},\n\nYou accepted the quotation for your Visa Extension. Complete payment before {{payment_deadline}}.",
   "ctaLabel": "Pay Now",
   "ctaLink": "payment_link"
  },

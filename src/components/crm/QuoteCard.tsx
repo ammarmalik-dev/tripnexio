@@ -5,6 +5,8 @@ import { Textarea } from "@/components/forms/Textarea";
 import { QuoteCountdown } from "./QuoteCountdown";
 import { customerBlockRows, OPERATIONAL_BLOCK_TITLE, parseOperationalBlock } from "@/lib/visa-change/operational";
 import { parseStoredItinerary } from "@/lib/quotations/itinerary";
+import { QUOTATION_STATUS_LABELS, QUOTATION_STATUS_STYLES, quotationStatus } from "@/lib/quotations/status";
+import { cn } from "@/lib/cn";
 import { AirlineLogo } from "@/components/ui/AirlineLogo";
 import { ItinerarySectors } from "@/components/quotations/ItinerarySectors";
 
@@ -67,6 +69,8 @@ export interface QuoteCardData {
   createdAt: string;
   /** P22 — unsent draft: invisible to the customer, can't be selected/booked/paid until sent. */
   isDraft?: boolean;
+  /** R1 — the lead has a successful payment (Selected instead of Unpaid). */
+  leadPaid?: boolean;
   sentAt?: string | null;
   /** P22 — 1 for the original send; +1 per "Send revision". */
   revision?: number;
@@ -128,6 +132,8 @@ export function QuoteCard({
   const liveExpired =
     quotation.isExpired ||
     (!isDraft && Boolean(quotation.validityExpiresAt && new Date(quotation.validityExpiresAt).getTime() <= now));
+  // R1 — Sent / Unpaid / Selected / Expired (or Draft); an unpaid accepted quotation past its validity also needs re-validating (below).
+  const status = quotationStatus({ ...quotation, paid: quotation.leadPaid === true }, now);
   const isAlternative = Boolean(quotation.alternativeOfId);
   const [showRevalidate, setShowRevalidate] = useState(false);
   const [newValidity, setNewValidity] = useState("");
@@ -163,18 +169,11 @@ export function QuoteCard({
                 ? `${quotation.airline ?? (hasItinerary ? "Itinerary option" : "Quotation")}${quotation.flightNumber ? ` ${quotation.flightNumber}` : ""}`
                 : "Quotation"}
             </span>
-            {isDraft ? (
-              <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-ink-secondary">Draft</span>
-            ) : null}
             {!isDraft && revision > 1 ? (
               <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-ink-accent">Revision {revision}</span>
             ) : null}
-            {quotation.isSelected ? (
-              <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">Selected</span>
-            ) : null}
-            {liveExpired ? (
-              <span className="rounded-full bg-error/10 px-2.5 py-0.5 text-xs font-medium text-error">Expired</span>
-            ) : null}
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", QUOTATION_STATUS_STYLES[status])}>{QUOTATION_STATUS_LABELS[status]}</span>
+            {status === "UNPAID" && liveExpired ? <span className="rounded-full bg-error/10 px-2.5 py-0.5 text-xs font-medium text-error">Expired</span> : null}
             {isAlternative ? (
               <span className="rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning">Alternative Route</span>
             ) : null}

@@ -33,8 +33,12 @@ export interface TicketFlow {
   startedAt: string;
   /** CUSTOMER quotation (₹). */
   paidShare?: number;
+  /** Totals for the cancelled passengers (per-passenger charge × passengers). */
   airlineFee?: number;
   serviceCharge?: number;
+  /** Client decision 2 Dec (R2) — both charges are per passenger; absent on quotations made before that. */
+  airlineFeePerPax?: number;
+  serviceChargePerPax?: number;
   gst?: number;
   refundable?: number;
   quotedAt?: string;
@@ -58,14 +62,17 @@ export function isOpenFlow(flow: TicketFlow | null): flow is TicketFlow {
 }
 
 /**
- * Pure: the cancellation quotation. GST only on the service charge (the airline fee passes through); the customer
+ * Pure: the cancellation quotation. The airline charge and the service charge are both per passenger (client decision
+ * 2 Dec, R2). GST only on the service charge (the airline fee passes through); the customer
  * gets back what they paid for these passengers less every charge, never below zero. The service charge is the
  * company's profit on the cancellation (MIS).
  */
-export function cancellationQuote(input: { paidShare: number; airlineFee: number; serviceCharge: number; gstRate: number }) {
-  const gst = round(input.serviceCharge * input.gstRate);
-  const charges = round(input.airlineFee + input.serviceCharge + gst);
-  return { gst, charges, refundable: round(Math.max(0, input.paidShare - charges)), profit: round(input.serviceCharge) };
+export function cancellationQuote(input: { paidShare: number; passengers: number; airlineFeePerPax: number; serviceChargePerPax: number; gstRate: number }) {
+  const airlineFee = round(input.airlineFeePerPax * input.passengers);
+  const serviceCharge = round(input.serviceChargePerPax * input.passengers);
+  const gst = round(serviceCharge * input.gstRate);
+  const charges = round(airlineFee + serviceCharge + gst);
+  return { airlineFee, serviceCharge, gst, charges, refundable: round(Math.max(0, input.paidShare - charges)), profit: serviceCharge };
 }
 
 export const ticketFlowActionSchema = z.discriminatedUnion("step", [
@@ -73,6 +80,7 @@ export const ticketFlowActionSchema = z.discriminatedUnion("step", [
   z.object({ step: z.literal("SENT_TO_AIRLINE") }),
   z.object({
     step: z.literal("QUOTE"),
+    /** ₹ per passenger, both. */
     airlineFee: z.number().min(0, "Can't be negative").max(10_000_000),
     serviceCharge: z.number().min(0, "Can't be negative").max(10_000_000).optional(),
   }),
@@ -151,16 +159,17 @@ export async function applyTicketFlowAction(bookingId: string, action: TicketFlo
 
     if (action.step === "QUOTE") {
       if (flow?.kind !== "CUSTOMER" || flow.stage !== "SENT_TO_AIRLINE") return { ok: false, httpStatus: 409, error: "Send the cancellation to the airline first — the quotation follows the airline's fee." };
-      const serviceCharge = action.serviceCharge ?? configuredCharge;
-      const paidShare = await paidShareFor(tx, bookingId, flow.passengerIds.length, activeCount);
-      const quote = cancellationQuote({ paidShare, airlineFee: action.airlineFee, serviceCharge, gstRate });
-      await save(tx, bookingId, { ...flow, stage: "QUOTED", paidShare, airlineFee: action.airlineFee, serviceCharge, gst: quote.gst, refundable: quote.refundable, quotedAt: now });
+      const passengers = flow.passengerIds.length;
+      const serviceChargePerPax = action.serviceCharge ?? configuredCharge;
+      const paidShare = await paidShareFor(tx, bookingId, passengers, activeCount);
+      const quote = cancellationQuote({ paidShare, passengers, airlineFeePerPax: action.airlineFee, serviceChargePerPax, gstRate });
+      await save(tx, bookingId, { ...flow, stage: "QUOTED", paidShare, airlineFee: quote.airlineFee, serviceCharge: quote.serviceCharge, airlineFeePerPax: action.airlineFee, serviceChargePerPax, gst: quote.gst, refundable: quote.refundable, quotedAt: now });
       const notification = await applyFlowStatus(tx, {
         bookingId,
         statusName: "Cancellation Quotation Sent",
         userId: actor.userId,
         actorLabel: actor.label,
-        note: `Cancellation quotation: airline fee ${money(action.airlineFee)}, service charge ${money(serviceCharge)}, GST ${money(quote.gst)} — refund ${money(quote.refundable)}`,
+        note: `Cancellation quotation (${passengers} PAX): airline fee ${money(quote.airlineFee)}, service charge ${money(quote.serviceCharge)}, GST ${money(quote.gst)} — refund ${money(quote.refundable)}`,
         inputs: { cancellationCharges: money(quote.charges), estimatedRefund: money(quote.refundable) },
       });
       await writeAudit(tx, {
@@ -168,7 +177,7 @@ export async function applyTicketFlowAction(bookingId: string, action: TicketFlo
         entityId: bookingId,
         action: "FSF_TICKET_CANCEL_QUOTED",
         byUserId: actor.userId,
-        note: `Cancellation quotation sent: paid ${money(paidShare)}, airline fee ${money(action.airlineFee)}, service charge ${money(serviceCharge)} (profit), GST ${money(quote.gst)}, refundable ${money(quote.refundable)} (${actor.label})`,
+        note: `Cancellation quotation sent: ${passengers} PAX, paid ${money(paidShare)}, airline fee ${money(action.airlineFee)} per passenger = ${money(quote.airlineFee)}, service charge ${money(serviceChargePerPax)} per passenger = ${money(quote.serviceCharge)} (profit), GST ${money(quote.gst)}, refundable ${money(quote.refundable)} (${actor.label})`,
       });
       return { ok: true, notifications: [notification], message: `Cancellation quotation sent — refundable ${money(quote.refundable)}. The customer approves it on their booking page.` };
     }
@@ -288,7 +297,7 @@ export function customerTicketFlow(flow: TicketFlow | null) {
     newItinerary: flow.newItinerary ?? null,
     charges:
       flow.kind === "CUSTOMER"
-        ? { paid: flow.paidShare ?? 0, airlineFee: flow.airlineFee ?? 0, serviceCharge: flow.serviceCharge ?? 0, gst: flow.gst ?? 0 }
+        ? { paid: flow.paidShare ?? 0, airlineFee: flow.airlineFee ?? 0, serviceCharge: flow.serviceCharge ?? 0, gst: flow.gst ?? 0, passengers: flow.passengerIds.length, airlineFeePerPax: flow.airlineFeePerPax ?? null, serviceChargePerPax: flow.serviceChargePerPax ?? null }
         : null,
   };
 }

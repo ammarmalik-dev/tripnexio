@@ -21,25 +21,10 @@ import { useListFilterOptions } from "./useListFilterOptions";
 import { getJson, ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import type { ServiceType } from "../../generated/prisma/enums";
+import { QUOTATION_STATUSES, QUOTATION_STATUS_LABELS, QUOTATION_STATUS_STYLES, type QuotationStatus } from "@/lib/quotations/status";
 import { CountryCell, ProcessingTag, serviceDetailsText } from "./ListCells";
 
-type QuotationStatus = "SELECTED" | "EXPIRED" | "PENDING";
-
-const STATUS_LABELS: Record<QuotationStatus, string> = {
-  SELECTED: "Selected",
-  EXPIRED: "Expired",
-  PENDING: "Pending",
-};
-
-const STATUS_STYLES: Record<QuotationStatus, string> = {
-  SELECTED: "bg-success/10 text-success",
-  EXPIRED: "bg-error/10 text-error",
-  PENDING: "bg-ink-primary/[0.06] text-ink-secondary",
-};
-
-const STATUS_OPTIONS: { value: QuotationStatus; label: string }[] = (
-  Object.entries(STATUS_LABELS) as [QuotationStatus, string][]
-).map(([value, label]) => ({ value, label }));
+const STATUS_OPTIONS = QUOTATION_STATUSES.map((value) => ({ value, label: QUOTATION_STATUS_LABELS[value] }));
 
 interface QuotationListItem {
   id: string;
@@ -446,20 +431,13 @@ export function QuotationsTable() {
                     <span
                       className={cn(
                         "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium",
-                        STATUS_STYLES[quotation.status]
+                        QUOTATION_STATUS_STYLES[quotation.status]
                       )}
                     >
-                      {STATUS_LABELS[quotation.status]}
+                      {QUOTATION_STATUS_LABELS[quotation.status]}
                     </span>
-                    {quotation.paymentStatus ? (
-                      <span
-                        className={cn(
-                          "mt-1 inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium",
-                          quotation.paymentStatus === "PAID" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"
-                        )}
-                      >
-                        {quotation.paymentStatus === "PAID" ? "Paid" : "Unpaid"}
-                      </span>
+                    {quotation.paymentStatus === "PAID" ? (
+                      <span className="ml-1 inline-flex items-center whitespace-nowrap rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">Paid</span>
                     ) : null}
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap text-ink-secondary">{money(quotation.sellingPrice)}</td>

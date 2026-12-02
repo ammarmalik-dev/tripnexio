@@ -10,15 +10,7 @@ import { serviceTypeCondition, isServiceScopeUnrestricted } from "@/lib/auth/ser
 import { leadReference } from "@/lib/leads/reference";
 import { csvExportResponse, EXPORT_QUERY_TAKE, exportFiltersFromSearchParams } from "@/lib/csv/export-guard";
 import { SERVICE_TYPE_LABELS } from "@/lib/crm/labels";
-import type { Quotation } from "@/generated/prisma/client";
-
-/** Mirrors quotationStatus() in the standalone-list branch of GET /api/quotations — see that route's own doc comment for why status is derived live, not just read off the stored column. */
-function quotationStatus(quotation: Pick<Quotation, "isSelected" | "isExpired" | "validityExpiresAt">, now: Date): "SELECTED" | "EXPIRED" | "PENDING" {
-  if (quotation.isSelected) return "SELECTED";
-  const liveExpired = quotation.isExpired || (quotation.validityExpiresAt !== null && quotation.validityExpiresAt < now);
-  if (liveExpired) return "EXPIRED";
-  return "PENDING";
-}
+import { QUOTATION_STATUS_LABELS, quotationStatus, quotationStatusWhere } from "@/lib/quotations/status";
 
 /**
  * Step 54 — CSV export for the standalone Quotations list, respecting the
@@ -39,15 +31,8 @@ export async function GET(request: NextRequest) {
   const { serviceType, status, search, dateFrom, dateTo } = parsed.data;
   const now = new Date();
 
-  const liveExpiredCondition = { OR: [{ isExpired: true }, { validityExpiresAt: { lt: now } }] };
-
   const where: Prisma.QuotationWhereInput = {
-    AND: [quotationPaymentWhere(parsed.data.paymentStatus)],
-    ...(status === "SELECTED" ? { isSelected: true } : {}),
-    ...(status === "EXPIRED" ? { isSelected: false, ...liveExpiredCondition } : {}),
-    ...(status === "PENDING"
-      ? { isSelected: false, isExpired: false, OR: [{ validityExpiresAt: null }, { validityExpiresAt: { gte: now } }] }
-      : {}),
+    AND: [quotationPaymentWhere(parsed.data.paymentStatus), quotationStatusWhere(status, now)],
     ...(dateFrom || dateTo
       ? { createdAt: { ...(dateFrom ? { gte: new Date(dateFrom) } : {}), ...(dateTo ? { lte: new Date(dateTo) } : {}) } }
       : {}),
@@ -73,7 +58,7 @@ export async function GET(request: NextRequest) {
   const quotations = await db.quotation.findMany({
     take: EXPORT_QUERY_TAKE,
     where,
-    include: { lead: { include: { customer: true } } },
+    include: { lead: { include: { customer: true, bookings: { select: { payments: { where: { status: "SUCCESS" }, select: { id: true }, take: 1 } } } } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -86,7 +71,7 @@ export async function GET(request: NextRequest) {
     columns: [
       { key: "leadReferenceId", header: "Lead Reference", value: (row) => leadReference(row.lead) },
       { key: "service", header: "Service", value: (row) => SERVICE_TYPE_LABELS[row.lead.serviceType] },
-      { key: "status", header: "Status", value: (row) => quotationStatus(row, now) },
+      { key: "status", header: "Status", value: (row) => QUOTATION_STATUS_LABELS[quotationStatus({ ...row, paid: row.lead.bookings.some((booking) => booking.payments.length > 0) }, now)] },
       { key: "customerName", header: "Customer Name", value: (row) => row.lead.customer.name },
       { key: "customerMobile", header: "Customer Mobile", value: (row) => row.lead.customer.mobile },
       { key: "sellingPrice", header: "Selling Price", value: (row) => Number(row.sellingPrice) },

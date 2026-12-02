@@ -1,3 +1,4 @@
+import type { QuotationStatus } from "../quotations/status";
 import type {
   BookingStatus,
   DocumentStatus,
@@ -78,8 +79,7 @@ export interface Customer360Quotation {
   couponDiscount: string | null;
   airline: string | null;
   route: string | null;
-  isSelected: boolean;
-  isExpired: boolean;
+  status: QuotationStatus;
   validityExpiresAt: string | null;
   createdAt: string;
 }

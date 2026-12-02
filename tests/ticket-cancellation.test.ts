@@ -8,8 +8,12 @@ const status = (name: string, extra: Record<string, unknown> = {}) =>
 describe("Client doc 16 Nov A12–A14 — Special Fare ticket cancellation", () => {
   it("quotes airline fee + service charge + GST on the service charge only, refund never below zero", () => {
     // Doc example: ticket ₹1000, airline fee ₹100, our charge ₹300 (+18% GST on it).
-    expect(cancellationQuote({ paidShare: 1000, airlineFee: 100, serviceCharge: 300, gstRate: 0.18 })).toEqual({ gst: 54, charges: 454, refundable: 546, profit: 300 });
-    expect(cancellationQuote({ paidShare: 200, airlineFee: 500, serviceCharge: 0, gstRate: 0.18 }).refundable).toBe(0);
+    expect(cancellationQuote({ paidShare: 1000, passengers: 1, airlineFeePerPax: 100, serviceChargePerPax: 300, gstRate: 0.18 })).toEqual({ airlineFee: 100, serviceCharge: 300, gst: 54, charges: 454, refundable: 546, profit: 300 });
+    expect(cancellationQuote({ paidShare: 200, passengers: 1, airlineFeePerPax: 500, serviceChargePerPax: 0, gstRate: 0.18 }).refundable).toBe(0);
+  });
+
+  it("R2 — both charges are per passenger", () => {
+    expect(cancellationQuote({ paidShare: 3000, passengers: 3, airlineFeePerPax: 100, serviceChargePerPax: 300, gstRate: 0.18 })).toEqual({ airlineFee: 300, serviceCharge: 900, gst: 162, charges: 1362, refundable: 1638, profit: 900 });
   });
 
   it("A13 — staff can never hand-pick the ticket-cancellation / airline steps", () => {

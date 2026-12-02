@@ -132,14 +132,14 @@ function RefundConfigCard({ row, onSaved }: { row: RefundConfigRow; onSaved: (ro
         />
         {row.serviceType === "FLIGHT_SPECIAL_FARE" ? (
           <TextField
-            label="Ticket cancellation service charge (₹)"
+            label="Ticket cancellation service charge per passenger (₹)"
             name="ticket-cancellation-service-charge"
             type="number"
             min={0}
             step="0.01"
             value={form.ticketCancellationServiceCharge}
             onChange={(event) => setForm({ ...form, ticketCancellationServiceCharge: event.target.value })}
-            hint="Added to the airline's cancellation fee on a ticket cancellation quotation; GST applies on this charge."
+            hint="Per cancelled passenger, added to the airline's fee per passenger on a ticket cancellation quotation; GST applies on this charge only."
             error={errors.ticketCancellationServiceCharge?.[0]}
           />
         ) : null}

@@ -117,18 +117,24 @@ export function TicketFlowPanel({
                   </Button>
                 </div>
               ) : null}
+              {flow.stage === "SENT_TO_AIRLINE" && airlineFee.trim() !== "" ? (
+                <p>
+                  {flow.passengerIds.length} passenger{flow.passengerIds.length === 1 ? "" : "s"}: airline fee {rupees(Number(airlineFee) * flow.passengerIds.length)} + service charge{" "}
+                  {rupees(Number(serviceCharge || 0) * flow.passengerIds.length)} + GST on the service charge.
+                </p>
+              ) : null}
               {flow.stage === "SENT_TO_AIRLINE" ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
-                  <TextField label="Airline cancellation fee (₹)" name="airlineFee" type="number" min={0} step="0.01" value={airlineFee} onChange={(e) => setAirlineFee(e.target.value)} />
+                  <TextField label="Airline cancellation fee per passenger (₹)" name="airlineFee" type="number" min={0} step="0.01" value={airlineFee} onChange={(e) => setAirlineFee(e.target.value)} />
                   <TextField
-                    label="Service charge (₹)"
+                    label="Service charge per passenger (₹)"
                     name="serviceCharge"
                     type="number"
                     min={0}
                     step="0.01"
                     value={serviceCharge}
                     onChange={(e) => setServiceCharge(e.target.value)}
-                    hint="From Admin → Refund config; GST is added on it."
+                    hint="From Admin → Refund config; GST is added on it only."
                   />
                   <Button
                     type="button"
