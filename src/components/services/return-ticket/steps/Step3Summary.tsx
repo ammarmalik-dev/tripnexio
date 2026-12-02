@@ -2,6 +2,7 @@
 
 import { useFormContext } from "react-hook-form";
 import { formatRupees, useReturnTicketDestinations } from "@/lib/return-ticket/use-return-ticket-destinations";
+import { returnTicketRate } from "@/lib/return-ticket/rate-window";
 import type { ReturnTicketRequestValues } from "@/lib/validation/return-ticket-schema";
 import { SummaryRow } from "@/components/forms/RequestSummaryRow";
 
@@ -20,6 +21,7 @@ export function Step3Summary() {
   const { destinations } = useReturnTicketDestinations();
   const destination = destinations.find((d) => d.countryId === values.destinationCountryId);
   const applicantCount = 1 + values.additionalApplicants.length;
+  const rate = destination ? returnTicketRate(destination, values.travelDate, values.expectedReturnDate) : 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -35,9 +37,7 @@ export function Step3Summary() {
         {destination ? (
           <SummaryRow
             label="Price"
-            value={`${formatRupees(destination.ratePerApplicant)} × ${applicantCount} = ${formatRupees(
-              destination.ratePerApplicant * applicantCount
-            )}`}
+            value={`${formatRupees(rate)} × ${applicantCount} = ${formatRupees(rate * applicantCount)}`}
           />
         ) : null}
         {destination ? (

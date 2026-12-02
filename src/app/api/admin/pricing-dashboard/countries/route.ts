@@ -89,6 +89,7 @@ export async function GET() {
       groupFor(row.country).returnTicket = {
         id: row.id,
         ratePerApplicant: Number(row.ratePerApplicant),
+        rateAfter20Days: row.rateAfter20Days === null ? null : Number(row.rateAfter20Days),
         airlineFeePerApplicant: Number(row.airlineFeePerApplicant),
         cancellationFee: row.cancellationFee === null ? null : Number(row.cancellationFee),
         active: row.active,
@@ -118,6 +119,7 @@ export async function GET() {
         processingType: row.processingType,
         nationality: row.nationality?.name ?? null,
         paxType: row.paxType,
+        returnWindow: row.returnWindow,
         cost: Number(row.cost),
         active: row.active,
       });

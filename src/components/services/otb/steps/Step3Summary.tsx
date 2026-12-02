@@ -6,6 +6,7 @@ import { RadioCardGroup } from "@/components/forms/RadioCardGroup";
 import { formatOtbRupees, otbApplicantPrice, useOtbAirlines } from "@/lib/otb/use-otb-airlines";
 import { DateField } from "@/components/forms/DateField";
 import { formatRupees, useReturnTicketDestinations } from "@/lib/return-ticket/use-return-ticket-destinations";
+import { returnTicketRate } from "@/lib/return-ticket/rate-window";
 import { useDestinationCountryOptions } from "@/lib/use-destination-countries";
 import type { OtbRequestValues } from "@/lib/validation/otb-schema";
 import { useProcessingTypes } from "@/lib/processing-types/use-processing-types";
@@ -39,9 +40,12 @@ export function Step3Summary() {
   const hasReturnTicket = watch("hasReturnTicket");
   const addReturnTicket = watch("addReturnTicket");
   const returnDestinationCountryId = watch("returnDestinationCountryId");
+  const expectedReturnDate = watch("expectedReturnDate");
   const { state: destinationsState, destinations } = useReturnTicketDestinations();
   // Client doc 16 Nov (B4) — the Return Verified Ticket goes to the OTB destination: never asked again, price shown.
   const returnDestination = destinations.find((d) => d.countryCode.toUpperCase() === values.destinationCountry.toUpperCase());
+  // Client doc 16 Nov (B2) — the rate follows the return date (within / after 20 days of travel).
+  const returnRate = returnDestination ? returnTicketRate(returnDestination, values.travelDate, expectedReturnDate) : 0;
   // "No, I need one" adds the Return Verified Ticket to this order when it is offered for that country; "Yes" never does.
   useEffect(() => {
     if (destinationsState === "loading") return;
@@ -127,10 +131,13 @@ export function Step3Summary() {
               />
               {returnDestination ? (
                 <p className="text-sm text-ink-secondary sm:col-span-2">
-                  Return Verified Ticket: {formatRupees(returnDestination.ratePerApplicant)} × {applicantCount} ={" "}
-                  <strong>{formatRupees(returnDestination.ratePerApplicant * applicantCount)}</strong>
+                  Return Verified Ticket: {formatRupees(returnRate)} × {applicantCount} ={" "}
+                  <strong>{formatRupees(returnRate * applicantCount)}</strong>
                   {returnDestination.cancellationFee !== null && returnDestination.cancellationFee > 0
                     ? ` · cancellation fee ${formatRupees(returnDestination.cancellationFee)} before forwarding`
+                    : ""}
+                  {returnDestination.rateAfter20Days !== null
+                    ? ` · return within 20 days of travel ${formatRupees(returnDestination.ratePerApplicant)}, after 20 days ${formatRupees(returnDestination.rateAfter20Days)} per applicant`
                     : ""}
                   . It&apos;s issued only after your OTB is approved.
                 </p>

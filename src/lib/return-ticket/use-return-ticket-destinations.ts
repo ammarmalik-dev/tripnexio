@@ -7,7 +7,10 @@ export interface ReturnTicketDestinationOption {
   countryId: string;
   countryName: string;
   countryCode: string;
+  /** Return date within 20 days of travel. */
   ratePerApplicant: number;
+  /** Return date after 20 days; null = the same rate. */
+  rateAfter20Days: number | null;
   cancellationFee: number | null;
 }
 

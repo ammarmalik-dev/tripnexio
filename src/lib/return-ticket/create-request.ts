@@ -2,6 +2,7 @@ import { db } from "../db";
 import { createLeadFromSubmission, notifyLeadReceived, type CreateLeadResult } from "../leads/create-lead";
 import { createAutoCheckout } from "../checkout/create-auto-checkout";
 import { describeError } from "../api/describe-error";
+import { returnTicketRate } from "./rate-window";
 
 export type CreateReturnTicketResult =
   | { ok: true; lead: CreateLeadResult; payToken?: string; bookingId?: string }
@@ -32,7 +33,12 @@ export async function createReturnTicketRequest(input: {
     return { ok: false, message: "That destination isn't available right now.", fieldErrors: { destinationCountryId: ["Select an available destination."] } };
   }
 
-  const ratePerApplicant = Number(destination.ratePerApplicant);
+  // Client doc 16 Nov (B2) — the rate for this return date (within / after 20 days of travel).
+  const ratePerApplicant = returnTicketRate(
+    { ratePerApplicant: Number(destination.ratePerApplicant), rateAfter20Days: destination.rateAfter20Days === null ? null : Number(destination.rateAfter20Days) },
+    input.travelDate,
+    input.expectedReturnDate
+  );
   const lead = await createLeadFromSubmission({
     // Client testing 2026-10-09 — pays straight away: the payment link is the customer's message.
     deferLeadReceivedNotice: true,

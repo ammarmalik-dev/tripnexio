@@ -16,6 +16,7 @@ import { toast } from "@/components/ui/Toaster";
 import { getJson, patchJson, postJson, ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatRupees } from "@/lib/format-currency";
+import { RETURN_WINDOW_LABELS, type ReturnWindow } from "@/lib/return-ticket/rate-window";
 
 type RateService = "OTB" | "RETURN_TICKET" | "NEW_VISA";
 const SERVICE_LABELS: Record<RateService, string> = { OTB: "OTB", RETURN_TICKET: "Return Ticket", NEW_VISA: "New Visa" };
@@ -38,6 +39,8 @@ interface RateRow {
   /** Client doc 2026-10-27 (E2) — New Visa: the visa option / type; null = any. */
   newVisaConfigId: string | null;
   newVisaConfigLabel: string | null;
+  /** Return Ticket: return within / after 20 days; null = any. */
+  returnWindow: ReturnWindow | null;
   cost: number;
   active: boolean;
 }
@@ -95,7 +98,7 @@ function RateForm({
   row?: RateRow;
   onCancel?: () => void;
 }) {
-  const empty = { vendorId: "", serviceType: "OTB" as RateService, countryId: "", airlineId: "", nationalityId: "", paxType: "", newVisaConfigId: "", processingType: "", cost: "" };
+  const empty = { vendorId: "", serviceType: "OTB" as RateService, countryId: "", airlineId: "", nationalityId: "", paxType: "", newVisaConfigId: "", processingType: "", returnWindow: "", cost: "" };
   const initial = row
     ? {
         vendorId: row.vendorId,
@@ -106,6 +109,7 @@ function RateForm({
         paxType: row.paxType ?? "",
         newVisaConfigId: row.newVisaConfigId ?? "",
         processingType: row.processingType ?? "",
+        returnWindow: row.returnWindow ?? "",
         cost: String(row.cost),
       }
     : empty;
@@ -154,6 +158,7 @@ function RateForm({
         paxType: form.serviceType === "NEW_VISA" ? form.paxType : "",
         newVisaConfigId: form.serviceType === "NEW_VISA" ? form.newVisaConfigId : "",
         processingType: form.processingType,
+        returnWindow: form.serviceType === "RETURN_TICKET" ? form.returnWindow : "",
         cost,
         reason,
       };
@@ -185,7 +190,7 @@ function RateForm({
           `${idp}-service`,
           "Service",
           form.serviceType,
-          (value) => setForm({ ...form, serviceType: value as RateService, vendorId: "", airlineId: "", nationalityId: "", paxType: "", newVisaConfigId: "" }),
+          (value) => setForm({ ...form, serviceType: value as RateService, vendorId: "", airlineId: "", nationalityId: "", paxType: "", newVisaConfigId: "", returnWindow: "" }),
           (Object.keys(SERVICE_LABELS) as RateService[]).map((key) => ({ value: key, label: SERVICE_LABELS[key] }))
         )}
         {select(`${idp}-vendor`, "Vendor", form.vendorId, (value) => setForm({ ...form, vendorId: value }), shownVendors.map((v) => ({ value: v.id, label: v.name })), errors.vendorId?.[0], "Select a vendor")}
@@ -209,6 +214,17 @@ function RateForm({
           : null}
         {form.serviceType === "NEW_VISA"
           ? select(`${idp}-pax`, "Passenger type", form.paxType, (value) => setForm({ ...form, paxType: value }), Object.entries(PAX_LABELS).map(([value, label]) => ({ value, label })), errors.paxType?.[0], "Adult and Child")
+          : null}
+        {form.serviceType === "RETURN_TICKET"
+          ? select(
+              `${idp}-return-window`,
+              "Return date",
+              form.returnWindow,
+              (value) => setForm({ ...form, returnWindow: value }),
+              Object.entries(RETURN_WINDOW_LABELS).map(([value, label]) => ({ value, label })),
+              errors.returnWindow?.[0],
+              "Any return date"
+            )
           : null}
         {select(
           `${idp}-processing`,
@@ -425,7 +441,9 @@ export function VendorServiceRatesManager() {
                       ? `${row.newVisaConfigLabel ?? "Any visa type"} · ${row.nationalityName ?? "Any nationality"} · ${row.paxType ? (PAX_LABELS[row.paxType] ?? row.paxType) : "Adult and Child"}`
                       : row.serviceType === "OTB"
                         ? (row.airlineName ?? "Any airline")
-                        : "All airlines"}{" "}
+                        : row.returnWindow
+                          ? RETURN_WINDOW_LABELS[row.returnWindow]
+                          : "Any return date"}{" "}
                     · {row.processingType ? PROCESSING_LABELS[row.processingType] ?? row.processingType : "Any processing"}
                     {row.active ? "" : " · disabled"}
                   </p>

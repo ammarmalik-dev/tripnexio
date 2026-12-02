@@ -13,6 +13,7 @@ import { toast } from "@/components/ui/Toaster";
 import { FlagBadge } from "./FlagBadge";
 import { SERVICE_TYPE_LABELS, PAX_TYPE_LABELS } from "@/lib/crm/labels";
 import { getJson, patchJson, ApiError } from "@/lib/api/client";
+import { RETURN_WINDOW_LABELS, type ReturnWindow } from "@/lib/return-ticket/rate-window";
 import { cn } from "@/lib/cn";
 import type { PaxType, ServiceType } from "../../generated/prisma/enums";
 import { unusedRuleMessage } from "@/lib/pricing/price-sources";
@@ -42,6 +43,7 @@ interface CountryRule {
 interface ReturnTicketPrice {
   id: string;
   ratePerApplicant: number;
+  rateAfter20Days: number | null;
   airlineFeePerApplicant: number;
   cancellationFee: number | null;
   active: boolean;
@@ -66,6 +68,7 @@ interface VendorRateRow {
   vendorName: string;
   vendorActive: boolean;
   airline: string | null;
+  returnWindow: ReturnWindow | null;
   processingType: string | null;
   nationality: string | null;
   paxType: string | null;
@@ -348,7 +351,8 @@ function ReturnTicketRow({ row, editing, onEdit, onCancel, onSaved }: RowProps<R
           <p className={cn("text-sm", row.active ? "text-ink-primary" : "text-ink-tertiary line-through")}>Per applicant (website price)</p>
           <p className="text-xs text-ink-tertiary">
             {/* Client doc 2026-10-20 (A15) — the cancellation fee is refund policy (Service Configuration → Refund config). */}
-            {!row.active ? "Disabled" : ""}
+            {!row.active ? "Disabled · " : ""}
+            {row.rateAfter20Days === null ? "Same price for every return date" : `Return within 20 days ${money(row.ratePerApplicant)} · after 20 days ${money(row.rateAfter20Days)}`}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -360,20 +364,26 @@ function ReturnTicketRow({ row, editing, onEdit, onCancel, onSaved }: RowProps<R
         <PriceFieldsEditor
           // Client doc 2026-10-20 (B2) — no "airline fee inside the price": the vendor rate is the cost and the
           // invoice's service fee is set per service (Admin → Services).
-          fields={[{ key: "ratePerApplicant", label: "Price (per applicant)" }]}
-          initial={{ ratePerApplicant: row.ratePerApplicant }}
+          fields={[
+            { key: "ratePerApplicant", label: "Return within 20 days (per applicant)" },
+            { key: "rateAfter20Days", label: "Return after 20 days (blank = same)", optional: true },
+          ]}
+          initial={{ ratePerApplicant: row.ratePerApplicant, rateAfter20Days: row.rateAfter20Days }}
           initialActive={row.active}
-          priceKeys={["ratePerApplicant"]}
-          confirmTitle={(values) => `Change the Return Ticket price to ${money(values.ratePerApplicant ?? 0)}?`}
+          priceKeys={["ratePerApplicant", "rateAfter20Days"]}
+          confirmTitle={(values) =>
+            `Change the Return Ticket price to ${money(values.ratePerApplicant ?? 0)}${values.rateAfter20Days ? ` (after 20 days ${money(values.rateAfter20Days)})` : ""}?`
+          }
           onCancel={onCancel}
           onSubmit={async (values, active, reason) => {
             await patchJson(`/api/admin/return-ticket-destinations/${row.id}`, {
               ratePerApplicant: values.ratePerApplicant,
+              rateAfter20Days: values.rateAfter20Days,
               active,
               reason,
             });
             toast.success("Return Ticket price saved.");
-            onSaved({ ...row, ratePerApplicant: values.ratePerApplicant ?? 0, active });
+            onSaved({ ...row, ratePerApplicant: values.ratePerApplicant ?? 0, rateAfter20Days: values.rateAfter20Days ?? null, active });
           }}
         />
       ) : null}
@@ -646,7 +656,7 @@ export function PricingCountryCards() {
                               {SERVICE_TYPE_LABELS[row.serviceType]} · {row.vendorName}
                             </p>
                             <p className="text-xs text-ink-tertiary">
-                              {[row.airline, row.processingType, row.nationality ? `Nationality: ${row.nationality}` : null, row.paxType ? PAX_TYPE_LABELS[row.paxType as keyof typeof PAX_TYPE_LABELS] : null]
+                              {[row.airline, row.returnWindow ? RETURN_WINDOW_LABELS[row.returnWindow] : null, row.processingType, row.nationality ? `Nationality: ${row.nationality}` : null, row.paxType ? PAX_TYPE_LABELS[row.paxType as keyof typeof PAX_TYPE_LABELS] : null]
                                 .filter(Boolean)
                                 .join(" · ") || "All"}
                               {!row.active ? " · disabled" : ""}

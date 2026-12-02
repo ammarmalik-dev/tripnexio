@@ -19,6 +19,7 @@ export async function GET() {
       countryName: d.country.name,
       countryCode: d.country.code,
       ratePerApplicant: Number(d.ratePerApplicant),
+      rateAfter20Days: d.rateAfter20Days === null ? null : Number(d.rateAfter20Days),
       // P17 — shown to the customer before payment.
       cancellationFee: d.cancellationFee === null ? null : Number(d.cancellationFee),
     }))

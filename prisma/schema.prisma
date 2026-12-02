@@ -1256,6 +1256,8 @@ model VendorServiceRate {
   paxType        PaxType?
   /// Client doc 2026-10-27 (E2) — New Visa: the visa option / type (product) this cost is for; null = any.
   newVisaConfigId String?
+  /// Client doc 16 Nov (B2) — Return Ticket: "WITHIN_20" / "AFTER_20" (return date from the travel date); null = any.
+  returnWindow   String?
   /// Cost per passenger.
   cost           Decimal     @db.Decimal(10, 2)
   active         Boolean     @default(true)
@@ -2206,6 +2208,8 @@ model ReturnTicketDestination {
   id                     String   @id @default(cuid())
   countryId              String   @unique
   ratePerApplicant       Decimal  @db.Decimal(10, 2)
+  /// Client doc 16 Nov (B2) — the rate when the return date is more than 20 days after travel; null = ratePerApplicant.
+  rateAfter20Days        Decimal? @db.Decimal(10, 2)
   /// Client corrections 2026-10-05 — the airline fee inside ratePerApplicant.
   airlineFeePerApplicant Decimal  @default(0) @db.Decimal(10, 2)
   /// P17 — per-booking cancellation fee for this destination (Admin-set, null = none).

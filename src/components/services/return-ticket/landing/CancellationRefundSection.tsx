@@ -9,6 +9,7 @@ import { DestinationPriceLookup } from "./DestinationPriceLookup";
 export interface ReturnTicketLandingDestination {
   countryName: string;
   ratePerApplicant: number;
+  rateAfter20Days: number | null;
   cancellationFee: number | null;
 }
 

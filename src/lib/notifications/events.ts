@@ -30,6 +30,8 @@ export const NOTIFICATION_EVENTS = {
   VISA_EXTENSION_UPSELL: "VISA_EXTENSION_UPSELL",
   NEW_VISA_UPSELL: "NEW_VISA_UPSELL",
   FLIGHT_UPSELL: "FLIGHT_UPSELL",
+  /** Client doc 16 Nov (B1) — an early Return Ticket went On Hold until the day before travel. */
+  RETURN_TICKET_ON_HOLD: "RETURN_TICKET_ON_HOLD",
   /** Client doc 16 Nov (N4) — the scheduled document reminder (12:00 PM and 5:00 PM), its own template. */
   DOCUMENT_REMINDER: "DOCUMENT_REMINDER",
   DOCUMENT_APPROVED: "DOCUMENT_APPROVED",
@@ -146,6 +148,19 @@ export const NOTIFICATION_EVENT_CATALOG: {
       amount: "Rs. 1,605.00",
       paymentLink: "https://tripnexio.com/pay/sample-token",
       unsubscribeLink: "https://tripnexio.com/follow-ups/stop/sample-token",
+    },
+  },
+  {
+    event: NOTIFICATION_EVENTS.RETURN_TICKET_ON_HOLD,
+    label: "Return Ticket on hold until the day before travel",
+    variables: ["customerName", "bookingId", "serviceName", "destination", "travelDate"],
+    wired: true,
+    sampleVariables: {
+      customerName: "Sample Customer",
+      bookingId: "10626RT001",
+      serviceName: "Return Verified Ticket",
+      destination: "United Arab Emirates",
+      travelDate: "30 Oct 2026",
     },
   },
   {

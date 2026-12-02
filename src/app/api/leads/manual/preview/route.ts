@@ -23,6 +23,8 @@ const previewSchema = z.object({
   processingType: z.enum(["normal", "urgent"]).optional(),
   airlineCode: optionalText,
   returnTicketDestinationCountryId: optionalText,
+  returnTicketExpectedReturnDate: optionalText,
+  travelDate: optionalText,
 });
 
 /**
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
   const parsed = previewSchema.safeParse(body);
   if (!parsed.success) return jsonSuccess({ available: false, reason: "Choose the service first.", byQuotation: false });
   try {
-    const data = { ...parsed.data, fullName: "", mobile: "", source: "Offline", travelDate: "" } as ManualLeadValues;
+    const data = { ...parsed.data, fullName: "", mobile: "", source: "Offline", travelDate: parsed.data.travelDate ?? "" } as ManualLeadValues;
     const { preview } = await previewManualLeadPrice(data, await manualLeadServiceDetails(data));
     return jsonSuccess(preview);
   } catch (error) {

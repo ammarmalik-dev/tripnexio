@@ -48,6 +48,8 @@ export async function manualLeadServiceDetails(data: ManualLeadValues): Promise<
       return {
         destinationCountry: destination?.name ?? null,
         destinationCountryId: data.returnTicketDestinationCountryId,
+        // Both dates decide the rate (within / after 20 days — B2).
+        travelDate: data.travelDate || undefined,
         expectedReturnDate: data.returnTicketExpectedReturnDate,
       };
     }

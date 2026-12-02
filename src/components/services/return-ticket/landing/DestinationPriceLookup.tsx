@@ -44,6 +44,11 @@ export function DestinationPriceLookup({
           <div className="flex flex-col gap-1">
             <dt className="text-xs font-medium text-ink-tertiary uppercase">{labels.price}</dt>
             <dd className="text-lg font-semibold text-ink-heading">{formatCurrency(destination.ratePerApplicant)}</dd>
+            {destination.rateAfter20Days !== null ? (
+              <dd className="text-xs text-ink-secondary">
+                Return within 20 days of travel. After 20 days: {formatCurrency(destination.rateAfter20Days)}
+              </dd>
+            ) : null}
           </div>
           <div className="flex flex-col gap-1">
             <dt className="text-xs font-medium text-ink-tertiary uppercase">{labels.fee}</dt>

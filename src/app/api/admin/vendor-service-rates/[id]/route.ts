@@ -54,7 +54,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       action: "UPDATE",
       byUserId: session.id,
       note: withReason(
-        `Vendor rate ${existing.vendor.name} · ${existing.serviceType} · ${existing.country.name}${full.success ? ` → ${row.vendor.name} · ${row.serviceType} · ${row.country.name}${row.airline ? ` · ${row.airline.code}` : ""}${row.nationality ? ` · ${row.nationality.name}` : ""}${row.paxType ? ` · ${row.paxType}` : ""}${row.processingType ? ` · ${row.processingType}` : ""}` : ""}: ₹${existing.cost.toString()} → ₹${row.cost.toString()}${row.active === existing.active ? "" : row.active ? " (enabled)" : " (disabled)"} (by ${session.name})`,
+        `Vendor rate ${existing.vendor.name} · ${existing.serviceType} · ${existing.country.name}${full.success ? ` → ${row.vendor.name} · ${row.serviceType} · ${row.country.name}${row.airline ? ` · ${row.airline.code}` : ""}${row.nationality ? ` · ${row.nationality.name}` : ""}${row.paxType ? ` · ${row.paxType}` : ""}${row.processingType ? ` · ${row.processingType}` : ""}${row.returnWindow ? ` · ${row.returnWindow}` : ""}` : ""}: ₹${existing.cost.toString()} → ₹${row.cost.toString()}${row.active === existing.active ? "" : row.active ? " (enabled)" : " (disabled)"} (by ${session.name})`,
         reason
       ),
     });

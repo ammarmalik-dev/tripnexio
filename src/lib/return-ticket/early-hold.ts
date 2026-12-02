@@ -3,11 +3,17 @@ import { db } from "../db";
 import { holdBookingSilently, setServiceStatus, type StatusNotification } from "../service-status/engine";
 import { createTask } from "../tasks/create-task";
 import { writeAudit } from "../audit/log";
+import { isAutomationEnabled } from "../automation/settings";
+import { notifyCustomer } from "../notifications/notify";
+import { NOTIFICATION_EVENTS } from "../notifications/events";
+import { toWhatsAppId } from "../whatsapp/phone";
+import { SERVICE_TYPE_LABELS } from "../crm/labels";
 
 /**
  * Client 2026-10-25 — "On Hold only for Return Ticket: a booking that comes in early waits until 24 hours before
  * travel, so the ticket isn't issued too soon". A paid Return Ticket booking whose travel date is after tomorrow goes
- * On Hold (internal, no customer message) until the day before travel; then it moves back to where it was and the
+ * On Hold until the day before travel (the customer is told once — client doc 16 Nov B1, "issued within 24 hours before
+ * departure"); then it moves back to where it was and the
  * staff get a task to issue it. Until that day the ticket can't be sent to the airline / issued (Admin may override).
  */
 
@@ -71,9 +77,17 @@ export async function runReturnTicketEarlyHolds(now: Date = new Date()): Promise
         "PARTIAL_REFUND_RAISED",
       ] } }] },
     },
-    select: { id: true, bookingId: true, leadId: true, serviceStatusId: true, lead: { select: { travelDate: true } } },
+    select: {
+      id: true,
+      bookingId: true,
+      leadId: true,
+      serviceStatusId: true,
+      customer: { select: { name: true, email: true, mobile: true } },
+      lead: { select: { travelDate: true, country: { select: { name: true } } } },
+    },
     take: 200,
   });
+  const messageOn = candidates.length > 0 && (await isAutomationEnabled("RETURN_TICKET_ON_HOLD"));
   for (const booking of candidates) {
     if (!isTooEarlyToIssue(booking.lead.travelDate, now) || !booking.serviceStatusId) continue;
     const already = await db.automationReminderLog.findFirst({ where: { entityType: "Booking", entityId: booking.id, event: { startsWith: HOLD_EVENT_PREFIX } }, select: { id: true } });
@@ -100,7 +114,24 @@ export async function runReturnTicketEarlyHolds(now: Date = new Date()): Promise
       }
       return ok;
     });
-    if (moved) held++;
+    if (!moved) continue;
+    held++;
+    // After the transaction; never throws. Held once per booking, so it is sent once.
+    if (messageOn) {
+      await notifyCustomer({
+        event: NOTIFICATION_EVENTS.RETURN_TICKET_ON_HOLD,
+        emailTo: booking.customer.email,
+        whatsappTo: toWhatsAppId(booking.customer.mobile),
+        variables: {
+          customerName: booking.customer.name,
+          bookingId: booking.bookingId,
+          serviceName: SERVICE_TYPE_LABELS.RETURN_TICKET,
+          destination: booking.lead.country?.name ?? "your destination",
+          travelDate: (booking.lead.travelDate as Date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+        },
+        auditTarget: { entityType: "Booking", entityId: booking.id },
+      });
+    }
   }
 
   // 2. Release: early-held bookings still On Hold whose issue day has come.

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { entryKindLabel } from "../new-visa/products";
 import type { Prisma } from "../../generated/prisma/client";
+import { RETURN_WINDOWS } from "../return-ticket/rate-window";
 
 /**
  * Client doc 2026-10-14 — the services a vendor rate by country / airline / processing type applies to.
@@ -30,6 +31,8 @@ export const createVendorServiceRateSchema = z.object({
   newVisaConfigId: optionalId,
   /** "normal" / "urgent"; blank = any. */
   processingType: z.enum(["normal", "urgent", ""]).optional(),
+  /** Client doc 16 Nov (B2) — Return Ticket only: return within / after 20 days; blank = any return date. */
+  returnWindow: z.enum([...RETURN_WINDOWS, ""]).optional(),
   cost: z.number({ error: "Enter the cost" }).min(0, "Cost can't be negative").max(10_000_000, "Cost is too large"),
   active: z.boolean().default(true),
 });
@@ -71,6 +74,7 @@ export function serializeVendorServiceRate(row: Prisma.VendorServiceRateGetPaylo
     paxType: row.paxType,
     newVisaConfigId: row.newVisaConfigId,
     newVisaConfigLabel: visaOptionLabel(row.newVisaConfig),
+    returnWindow: row.returnWindow,
     cost: Number(row.cost),
     active: row.active,
     updatedAt: row.updatedAt.toISOString(),
@@ -83,6 +87,7 @@ export interface VendorRateCandidate {
   nationalityId?: string | null;
   paxType?: string | null;
   newVisaConfigId?: string | null;
+  returnWindow?: string | null;
   cost: unknown;
 }
 
@@ -94,6 +99,8 @@ export interface VendorRateKeys {
   paxType?: string | null;
   /** New Visa — the visa option / type the customer chose. */
   newVisaConfigId?: string | null;
+  /** Return Ticket — the trip's return window (rate-window.ts). */
+  returnWindow?: string | null;
 }
 
 /**
@@ -107,6 +114,7 @@ export function pickVendorRate<T extends VendorRateCandidate>(rows: T[], keys: V
   const matches = (rowValue: string | null | undefined, wanted: string | null | undefined) => rowValue == null || rowValue === (wanted ?? null);
   const fits = rows.filter(
     (row) =>
+      matches(row.returnWindow, keys.returnWindow) &&
       matches(row.newVisaConfigId, keys.newVisaConfigId) &&
       matches(row.airlineId, keys.airlineId) &&
       matches(row.nationalityId, keys.nationalityId) &&
@@ -114,7 +122,7 @@ export function pickVendorRate<T extends VendorRateCandidate>(rows: T[], keys: V
       matches(row.processingType, keys.processingType)
   );
   const score = (row: T) =>
-    Number(row.newVisaConfigId != null) * 16 + Number(row.airlineId != null) * 8 + Number(row.nationalityId != null) * 4 + Number(row.paxType != null) * 2 + Number(row.processingType != null);
+    Number(row.returnWindow != null) * 32 + Number(row.newVisaConfigId != null) * 16 + Number(row.airlineId != null) * 8 + Number(row.nationalityId != null) * 4 + Number(row.paxType != null) * 2 + Number(row.processingType != null);
   fits.sort((a, b) => score(b) - score(a));
   return fits[0] ?? null;
 }

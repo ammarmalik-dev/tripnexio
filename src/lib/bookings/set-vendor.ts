@@ -1,6 +1,7 @@
 import type { Prisma } from "../../generated/prisma/client";
 import { writeAudit } from "../audit/log";
 import { pickVendorRate } from "../vendors/service-rates";
+import { returnWindowFor } from "../return-ticket/rate-window";
 import type { ServiceType } from "../../generated/prisma/enums";
 import { bookingDocumentsWhere } from "../documents/document-lead";
 import { documentsValidatedBlock, type ReadinessDocument } from "./documents-ready";
@@ -112,7 +113,7 @@ async function vendorRateCost(tx: Prisma.TransactionClient, bookingId: string, v
   const airlineId = airlineCode ? ((await tx.airline.findUnique({ where: { code: airlineCode }, select: { id: true } }))?.id ?? null) : null;
   const rows = await tx.vendorServiceRate.findMany({
     where: { vendorId, serviceType, countryId, active: true },
-    select: { airlineId: true, processingType: true, nationalityId: true, paxType: true, newVisaConfigId: true, cost: true },
+    select: { airlineId: true, processingType: true, nationalityId: true, paxType: true, newVisaConfigId: true, returnWindow: true, cost: true },
   });
   const processingType = text(details.processingType);
   const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -143,7 +144,9 @@ async function vendorRateCost(tx: Prisma.TransactionClient, bookingId: string, v
     };
   }
 
-  const rate = pickVendorRate(rows, { airlineId, processingType });
+  // Client doc 16 Nov (B2) — Return Ticket: the vendor's rate for this trip's return window (within / after 20 days).
+  const returnWindow = serviceType === "RETURN_TICKET" ? returnWindowFor(details.travelDate, details.expectedReturnDate) : null;
+  const rate = pickVendorRate(rows, { airlineId, processingType, returnWindow });
   if (!rate) return null;
   const passengers = Math.max(1, booking._count.passengers);
   const perPassenger = Number(rate.cost);

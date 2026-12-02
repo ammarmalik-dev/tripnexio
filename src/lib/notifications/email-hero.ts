@@ -27,6 +27,7 @@ const EVENT_HEADINGS: Record<string, string> = {
   OTB_UPSELL: "OK to Board for Your Trip",
   RETURN_TICKET_UPSELL: "Return Verified Ticket",
   VISA_EXTENSION_UPSELL: "Visa Extension",
+  RETURN_TICKET_ON_HOLD: "Booking On Hold",
   NEW_VISA_UPSELL: "Visa for Your Trip",
   FLIGHT_UPSELL: "Special Fare Flights",
   DOCUMENT_APPROVED: "Document Approved",

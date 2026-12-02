@@ -43,6 +43,14 @@ export const AUTOMATIONS: AutomationDefinition[] = [
     defaultEnabled: true,
   },
   {
+    key: "RETURN_TICKET_ON_HOLD",
+    label: "Return Ticket on-hold message",
+    description: "A paid Return Ticket travelling after tomorrow goes On Hold with a staff task; this tells the customer once that it is issued within 24 hours before departure. Off = still held, no message.",
+    audience: "CUSTOMER",
+    events: ["RETURN_TICKET_ON_HOLD"],
+    defaultEnabled: true,
+  },
+  {
     key: "OTB_UPSELL",
     label: "OTB upsell",
     description: "UAE / Oman visa or ticket customers: the day after delivery and 2 days before travel (1 day when close), 4:00 PM, max two per trip.",

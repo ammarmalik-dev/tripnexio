@@ -22,6 +22,7 @@ interface DestinationData {
   countryName: string;
   countryCode: string;
   ratePerApplicant: number;
+  rateAfter20Days: number | null;
   cancellationFee: number | null;
   airlineFeePerApplicant: number;
   active: boolean;
@@ -40,6 +41,7 @@ type ActiveFilter = "all" | "active" | "inactive";
 
 interface FormState {
   rate: string;
+  rateAfter: string;
   airlineFee: string;
   cancellationFee: string;
   displayOrder: string;
@@ -48,6 +50,7 @@ interface FormState {
 function toFormState(d: DestinationData): FormState {
   return {
     rate: String(d.ratePerApplicant),
+    rateAfter: d.rateAfter20Days === null ? "" : String(d.rateAfter20Days),
     airlineFee: String(d.airlineFeePerApplicant ?? 0),
     cancellationFee: d.cancellationFee === null ? "" : String(d.cancellationFee),
     displayOrder: String(d.displayOrder),
@@ -57,6 +60,7 @@ function toFormState(d: DestinationData): FormState {
 function toPayload(form: FormState) {
   return {
     ratePerApplicant: Number(form.rate),
+    rateAfter20Days: form.rateAfter.trim() === "" ? null : Number(form.rateAfter),
     airlineFeePerApplicant: form.airlineFee.trim() === "" ? 0 : Number(form.airlineFee),
     cancellationFee: form.cancellationFee.trim() === "" ? null : Number(form.cancellationFee),
     displayOrder: Number(form.displayOrder) || 0,
@@ -106,13 +110,25 @@ function RateFields({
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <TextField
-        label="Rate per applicant (₹)"
+        label="Return within 20 days — rate per applicant (₹)"
         name={`${idPrefix}-rate`}
         type="number"
         min={0}
         value={form.rate}
         onChange={(event) => onChange({ ...form, rate: event.target.value })}
         error={errors.ratePerApplicant?.[0]}
+        disabled={disabled}
+      />
+      <TextField
+        label="Return after 20 days — rate per applicant (₹)"
+        name={`${idPrefix}-rateAfter`}
+        type="number"
+        min={1}
+        placeholder="Same rate"
+        hint="Days from the travel date to the return date."
+        value={form.rateAfter}
+        onChange={(event) => onChange({ ...form, rateAfter: event.target.value })}
+        error={errors.rateAfter20Days?.[0]}
         disabled={disabled}
       />
       <TextField
@@ -224,7 +240,7 @@ function NewDestinationForm({
 }) {
   const { confirm, dialog } = useConfirmAction();
   const [countryId, setCountryId] = useState(defaultCountryId ?? "");
-  const [form, setForm] = useState<FormState>({ rate: "", airlineFee: "", cancellationFee: "", displayOrder: "0" });
+  const [form, setForm] = useState<FormState>({ rate: "", rateAfter: "", airlineFee: "", cancellationFee: "", displayOrder: "0" });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [creating, setCreating] = useState(false);
 
@@ -246,7 +262,7 @@ function NewDestinationForm({
       toast.success(`${created.countryName} added.`);
       onCreated(created);
       setCountryId("");
-      setForm({ rate: "", airlineFee: "", cancellationFee: "", displayOrder: "0" });
+      setForm({ rate: "", rateAfter: "", airlineFee: "", cancellationFee: "", displayOrder: "0" });
     } catch (error) {
       if (error instanceof ApiError && error.fieldErrors) setErrors(error.fieldErrors);
       toast.error(error instanceof ApiError ? error.message : "Couldn't add this destination. Please try again.");

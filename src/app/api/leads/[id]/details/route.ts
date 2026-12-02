@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/auth/require-permission";
 import { assertServiceAccess } from "@/lib/auth/service-scope";
 import { assertServiceAction } from "@/lib/auth/service-actions";
 import { assertOwnsEntity } from "@/lib/auth/ownership-entity";
+import { priceLeadForDirectPayment } from "@/lib/checkout/lead-direct-payment";
 import { writeAudit } from "@/lib/audit/log";
 import { readBodyReason } from "@/lib/api/sensitive-reason";
 import { withReason } from "@/lib/validation/sensitive-action";
@@ -89,6 +90,15 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return jsonError(400, "Please check the highlighted fields.", { returnDate: ["The return date must be on or after the travel date"] });
     }
     if (changes.length === 0) return jsonSuccess({ id, changed: false });
+    // Client doc 16 Nov (B2) — the Return Ticket rate follows the return date (within / after 20 days). The booking keeps
+    // the price it was created at, so new dates that fall under the other rate need a new lead.
+    if (lead.serviceType === "RETURN_TICKET" && lead.bookings.length > 0) {
+      const before = await priceLeadForDirectPayment({ serviceType: lead.serviceType, details, paxCount: 1, paxTypes: ["ADULT"] });
+      const after = await priceLeadForDirectPayment({ serviceType: lead.serviceType, details: next, paxCount: 1, paxTypes: ["ADULT"] });
+      if (before.ok && after.ok && before.totalPrice !== after.totalPrice) {
+        return jsonError(409, `These dates change the rate from ₹${before.totalPrice} to ₹${after.totalPrice} per applicant (return within / after 20 days). Create a new lead with the new dates.`);
+      }
+    }
 
     await db.$transaction(async (tx) => {
       await tx.lead.update({

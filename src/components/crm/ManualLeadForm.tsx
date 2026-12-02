@@ -117,6 +117,10 @@ export function ManualLeadForm() {
     processingType: watch("processingType") || undefined,
     airlineCode: watch("airlineCode") || undefined,
     returnTicketDestinationCountryId: watch("returnTicketDestinationCountryId") || undefined,
+    // Client doc 16 Nov (B2) — the Return Ticket rate depends on the return date (within / after 20 days of travel).
+    ...(serviceType === "RETURN_TICKET"
+      ? { returnTicketExpectedReturnDate: watch("returnTicketExpectedReturnDate") || undefined, travelDate: watch("travelDate") || undefined }
+      : {}),
   });
   useEffect(() => {
     let cancelled = false;

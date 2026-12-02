@@ -19,6 +19,7 @@ export async function prepareVendorRate(input: RateInput, exceptId?: string) {
     paxType: isNewVisa && input.paxType ? input.paxType : null,
     newVisaConfigId: isNewVisa ? (input.newVisaConfigId ?? null) : null,
     processingType: input.processingType || null,
+    returnWindow: input.serviceType === "RETURN_TICKET" ? input.returnWindow || null : null,
   };
   const vendor = await db.vendor.findUnique({ where: { id: data.vendorId }, select: { id: true } });
   if (!vendor) return { error: jsonError(400, "Vendor not found.", { vendorId: ["Select a valid vendor."] }) };
@@ -44,6 +45,7 @@ export async function prepareVendorRate(input: RateInput, exceptId?: string) {
       paxType: data.paxType,
       newVisaConfigId: data.newVisaConfigId,
       processingType: data.processingType,
+      returnWindow: data.returnWindow,
       ...(exceptId ? { id: { not: exceptId } } : {}),
     },
     select: { id: true },

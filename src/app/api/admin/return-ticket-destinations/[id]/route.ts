@@ -50,7 +50,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       entityId: id,
       action: "UPDATE",
       byUserId: session.id,
-      note: withReason(`Return Ticket destination "${row.country.name}" updated (by ${session.name})`, reason),
+      note: withReason(
+        `Return Ticket destination "${row.country.name}" updated — within 20 days ₹${existing.ratePerApplicant} → ₹${row.ratePerApplicant}, after 20 days ${existing.rateAfter20Days === null ? "same" : `₹${existing.rateAfter20Days}`} → ${row.rateAfter20Days === null ? "same" : `₹${row.rateAfter20Days}`} (by ${session.name})`,
+        reason
+      ),
     });
     return row;
   });

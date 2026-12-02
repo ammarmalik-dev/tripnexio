@@ -3,6 +3,7 @@ import { db } from "../db";
 import { computeNewVisaPrice } from "../new-visa/pricing";
 import { resolveOtbApplicantPrices } from "../otb/pricing";
 import { groupInvoiceLines, PAX_LINE_LABELS, type InvoiceLine } from "../invoices/invoice-lines";
+import { returnTicketRate } from "../return-ticket/rate-window";
 import { isFixedRateService } from "../validation/manual-lead-schema";
 
 export type DirectPaymentPrice =
@@ -88,7 +89,12 @@ export async function priceLeadForDirectPayment(lead: {
     include: { country: { select: { name: true } } },
   });
   if (!destination) return { ok: false, error: "That Return Ticket destination isn't active." };
-  const rate = Number(destination.ratePerApplicant);
+  // Client doc 16 Nov (B2) — the rate for this return date (within / after 20 days of travel).
+  const rate = returnTicketRate(
+    { ratePerApplicant: Number(destination.ratePerApplicant), rateAfter20Days: destination.rateAfter20Days === null ? null : Number(destination.rateAfter20Days) },
+    details.travelDate,
+    details.expectedReturnDate
+  );
   if (!(rate > 0)) return { ok: false, error: `No Return Ticket rate is configured for ${destination.country.name}.` };
   const fee = Number(destination.airlineFeePerApplicant);
   return {

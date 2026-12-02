@@ -74,11 +74,12 @@ async function loadDestinations(): Promise<ReturnTicketLandingDestination[] | nu
     const rows = await db.returnTicketDestination.findMany({
       where: { active: true, country: { active: true } },
       orderBy: [{ displayOrder: "asc" }, { country: { name: "asc" } }],
-      select: { ratePerApplicant: true, cancellationFee: true, country: { select: { name: true } } },
+      select: { ratePerApplicant: true, rateAfter20Days: true, cancellationFee: true, country: { select: { name: true } } },
     });
     return rows.map((row) => ({
       countryName: row.country.name,
       ratePerApplicant: Number(row.ratePerApplicant),
+      rateAfter20Days: row.rateAfter20Days === null ? null : Number(row.rateAfter20Days),
       cancellationFee: row.cancellationFee === null ? null : Number(row.cancellationFee),
     }));
   } catch (error) {
