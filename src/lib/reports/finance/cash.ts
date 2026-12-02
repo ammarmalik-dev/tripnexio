@@ -1,3 +1,4 @@
+import { GATEWAY_METHOD_LABELS, paymentSettlement, type GatewayMethod } from "../../payments/gateway-fee";
 import { db } from "../../db";
 import type { Prisma } from "../../../generated/prisma/client";
 import type { ServiceType } from "../../../generated/prisma/enums";
@@ -138,26 +139,35 @@ export const gatewayChargesReport: ReportDefinition = {
     const scope = await paymentScopeWhere(filters);
     const rows: Record<string, ReportCell>[] = [];
     for (const serviceType of servicesFor(filters)) {
-      const groups = await db.payment.groupBy({
-        by: ["method"],
+      const payments = await db.payment.findMany({
         where: { AND: [scope, { status: "SUCCESS", updatedAt: inRange(filters), booking: { lead: { serviceType } } }] },
-        _count: { _all: true },
-        _sum: { amount: true, couponDiscount: true, gstAmount: true, gatewayFee: true, gatewayFeeAbsorbed: true },
+        select: { method: true, gatewayMethod: true, amount: true, couponDiscount: true, gstAmount: true, gatewayFee: true, gatewayFeeAbsorbed: true, gatewayFeeByMethod: true, invoiceOverride: true },
       });
-      for (const group of groups) {
-        const gst = num(group._sum.gstAmount);
-        const fee = num(group._sum.gatewayFee);
-        const collected = Math.max(0, num(group._sum.amount) - num(group._sum.couponDiscount)) + gst + fee;
+      // I9 — one row per method the customer really used (UPI / Card / Net Banking), as the gateway reported it.
+      const byMethod = new Map<string, { payments: number; collected: number; fee: number; provider: number; net: number; gst: number }>();
+      for (const payment of payments) {
+        const label = payment.gatewayMethod ? (GATEWAY_METHOD_LABELS[payment.gatewayMethod as GatewayMethod] ?? payment.gatewayMethod) : PAYMENT_METHOD_LABELS[payment.method];
+        const settlement = paymentSettlement(payment);
+        const entry = byMethod.get(label) ?? { payments: 0, collected: 0, fee: 0, provider: 0, net: 0, gst: 0 };
+        entry.payments += 1;
+        entry.collected += settlement.collected;
+        entry.fee += settlement.chargedToCustomer;
+        entry.provider += settlement.providerFee;
+        entry.net += settlement.netReceived;
+        entry.gst += num(payment.gstAmount);
+        byMethod.set(label, entry);
+      }
+      for (const [method, entry] of byMethod) {
         rows.push({
-          method: PAYMENT_METHOD_LABELS[group.method],
+          method,
           service: serviceLabel(serviceType),
-          payments: group._count._all,
-          collected: round2(collected),
-          gatewayFee: round2(fee),
-          gatewayFeePct: pct(fee, collected),
-          // Client doc 2026-10-15 (G5) — gateway charge not passed to the customer: our expense.
-          gatewayFeeAbsorbed: round2(num(group._sum.gatewayFeeAbsorbed)),
-          gst: round2(gst),
+          payments: entry.payments,
+          collected: round2(entry.collected),
+          gatewayFee: round2(entry.fee),
+          providerFee: round2(entry.provider),
+          providerFeePct: pct(entry.provider, entry.collected),
+          netReceived: round2(entry.net),
+          gst: round2(entry.gst),
         });
       }
     }
@@ -169,17 +179,18 @@ export const gatewayChargesReport: ReportDefinition = {
         { key: "service", label: "Service", kind: "text" },
         { key: "payments", label: "Payments", kind: "number" },
         { key: "collected", label: "Collected", kind: "money" },
-        { key: "gatewayFee", label: "Gateway fees", kind: "money" },
-        { key: "gatewayFeePct", label: "Fee % of collected", kind: "percent" },
-        { key: "gatewayFeeAbsorbed", label: "Gateway fees we bear", kind: "money" },
+        { key: "gatewayFee", label: "Charged to customers", kind: "money" },
+        { key: "providerFee", label: "Kept by the gateway", kind: "money" },
+        { key: "providerFeePct", label: "Fee % of collected", kind: "percent" },
+        { key: "netReceived", label: "Net received", kind: "money" },
         { key: "gst", label: "GST", kind: "money" },
       ],
       rows,
-      totals: sumColumns(rows, ["payments", "collected", "gatewayFee", "gatewayFeeAbsorbed", "gst"]),
+      totals: sumColumns(rows, ["payments", "collected", "gatewayFee", "providerFee", "netReceived", "gst"]),
       notes: [
         PAYMENT_DATE_NOTE,
-        "Collected = (amount - coupon discount) + GST + gateway fee - what the customer paid.",
-        "Gateway fee is the fee charged to the customer on the payment (pass-through to the processor); the processor's actual deduction isn't tracked.",
+        "Collected = (amount - coupon discount) + GST + gateway fee - what the customer paid, or the actual amount entered on the invoice edit.",
+        "Kept by the gateway = the rate of the method the customer used (Admin > Tax & Fees), or the actual fee entered on the invoice edit. Payments made before the method was recorded show under the general online label with the fee estimated at the time.",
       ],
     };
   },

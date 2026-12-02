@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { jsonError, jsonSuccess } from "@/lib/api/respond";
 import { db } from "@/lib/db";
+import { paymentSettlement } from "@/lib/payments/gateway-fee";
+import { quotationCost } from "@/lib/reports/finance/shared";
 import { requirePermission } from "@/lib/auth/require-permission";
 
 function toNumber(value: { toString(): string } | null | undefined): number {
@@ -28,14 +30,10 @@ function toNumber(value: { toString(): string } | null | undefined): number {
  * "the period its original payment was recognized in" beyond the payment
  * row itself, which this report deliberately doesn't re-join for refunds).
  *
- * Gateway Charges and GST are reported as their own informational lines
- * (ADMIN.md §29 lists "Gateway Charges" as its own reportable item) but
- * are NOT subtracted from Net P&L — CRM.md's own pricing formula treats
- * the gateway charge as collected from the customer specifically to cover
- * the processor's fee, i.e. a pass-through, not a margin-affecting cost.
- * This is a disclosed assumption (no "actual amount Razorpay charged"
- * tracking exists to verify it against), not a silent one — see the
- * `assumptions` field in the response and its rendering in the UI.
+ * Client decision 2 Dec — Gross Sale, Coupon Discount and Net Sale are separate lines. Client doc 16 Nov (I9) — the
+ * gateway's fee follows the method the customer used (or the actual fee entered on the invoice edit), and only the part
+ * the customer didn't pay is our cost; an actual collection different from the billed total moves the result too
+ * (src/lib/payments/gateway-fee.ts). GST is informational. Vendor cost counts once per booking, with its main payment.
  */
 export async function GET(request: NextRequest) {
   const auth = await requirePermission("finance.manage");
@@ -59,20 +57,31 @@ export async function GET(request: NextRequest) {
     include: { booking: { include: { lead: { include: { quotations: { where: { isSelected: true } } } } } } },
   });
 
-  let revenue = 0;
+  let grossSale = 0;
   let couponDiscount = 0;
-  let gatewayCharges = 0;
   let gstCollected = 0;
   let vendorCost = 0;
   let margin = 0;
+  let gatewayCharged = 0;
+  let gatewayFees = 0;
+  let collected = 0;
+  let netReceived = 0;
+  let gatewayCost = 0;
+  const costedBookings = new Set<string>();
   for (const payment of payments) {
-    revenue += toNumber(payment.amount);
+    grossSale += toNumber(payment.amount);
     couponDiscount += toNumber(payment.couponDiscount);
-    gatewayCharges += toNumber(payment.gatewayFee);
     gstCollected += toNumber(payment.gstAmount);
+    const settlement = paymentSettlement(payment);
+    gatewayCharged += settlement.chargedToCustomer;
+    gatewayFees += settlement.providerFee;
+    collected += settlement.collected;
+    netReceived += settlement.netReceived;
+    gatewayCost += settlement.cost;
     const quotation = payment.booking.lead.quotations[0];
-    if (quotation) {
-      vendorCost += toNumber(quotation.vendorCost);
+    if (quotation && payment.purpose === "PRIMARY" && !costedBookings.has(payment.bookingId)) {
+      costedBookings.add(payment.bookingId);
+      vendorCost += quotationCost(quotation);
       margin += toNumber(quotation.margin);
     }
   }
@@ -97,17 +106,23 @@ export async function GET(request: NextRequest) {
   }
   const totalExpenses = [...expensesByCategory.values()].reduce((sum, entry) => sum + entry.total, 0);
 
-  const netPnl = revenue - couponDiscount - vendorCost - totalRefunds - totalExpenses;
+  const netSale = grossSale - couponDiscount;
+  const netPnl = netSale - vendorCost - gatewayCost - totalRefunds - totalExpenses;
 
   return jsonSuccess({
     from,
     to,
     paymentCount: payments.length,
-    revenue: revenue.toFixed(2),
+    grossSale: grossSale.toFixed(2),
     couponDiscount: couponDiscount.toFixed(2),
+    netSale: netSale.toFixed(2),
     vendorCost: vendorCost.toFixed(2),
     margin: margin.toFixed(2),
-    gatewayCharges: gatewayCharges.toFixed(2),
+    collected: collected.toFixed(2),
+    gatewayCharged: gatewayCharged.toFixed(2),
+    gatewayFees: gatewayFees.toFixed(2),
+    netReceived: netReceived.toFixed(2),
+    gatewayCost: gatewayCost.toFixed(2),
     gstCollected: gstCollected.toFixed(2),
     refunds: totalRefunds.toFixed(2),
     expensesByCategory: [...expensesByCategory.values()]
@@ -116,8 +131,9 @@ export async function GET(request: NextRequest) {
     totalExpenses: totalExpenses.toFixed(2),
     netPnl: netPnl.toFixed(2),
     assumptions: [
-      "Revenue is scoped to Payments whose status became SUCCESS with an updatedAt in this range — Payment has no dedicated succeeded-at timestamp.",
-      "Gateway Charges and GST are shown as informational lines and are NOT subtracted from Net P&L — they're collected from the customer as a pass-through to the payment processor/tax authority, not a margin cost.",
+      "Sales are scoped to Payments whose status became SUCCESS with an updatedAt in this range — Payment has no dedicated succeeded-at timestamp.",
+      "Gateway fee: the rate of the method the customer used (Admin → Tax & Fees), or the actual fee entered on the invoice edit. Only the part not covered by the gateway charge the customer paid reduces the profit; an actual collection different from the billed total is included too.",
+      "Vendor cost and margin count once per booking, with its main payment (extra payments add sales only). GST is informational.",
       "Refunds are scoped by their own date, independent of which period the original payment fell in.",
     ],
   });

@@ -45,6 +45,8 @@ export interface GatewayWebhookEvent {
   currency: string | null;
   /** The gateway's own event id when it's in the payload body (Razorpay sends it as a header instead — see the webhook route). */
   eventId: string | null;
+  /** I9 — how the customer paid, as the gateway names it (null when it does not say). */
+  method: string | null;
 }
 
 /** What the gateway currently says about one payment link (the "Check status" action). */
@@ -53,6 +55,8 @@ export interface GatewayLinkStatus {
   gatewayPaymentId: string | null;
   amountInPaise: number | null;
   currency: string | null;
+  /** I9 — how the customer paid, as the gateway names it (null when it does not say). */
+  method: string | null;
 }
 
 export interface PaymentGateway {

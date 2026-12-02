@@ -19,11 +19,16 @@ interface PnlReportData {
   from: string;
   to: string;
   paymentCount: number;
-  revenue: string;
+  grossSale: string;
   couponDiscount: string;
+  netSale: string;
   vendorCost: string;
   margin: string;
-  gatewayCharges: string;
+  collected: string;
+  gatewayCharged: string;
+  gatewayFees: string;
+  netReceived: string;
+  gatewayCost: string;
   gstCollected: string;
   refunds: string;
   expensesByCategory: ExpenseCategoryTotal[];
@@ -118,9 +123,12 @@ export function PnlReport() {
       ) : report ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-surface-1 p-5">
-            <h2 className="mb-2 text-sm font-semibold text-ink-heading">Revenue &amp; Margin</h2>
-            <LineItem label="Revenue (successful payments)" value={report.revenue} />
+            <h2 className="mb-2 text-sm font-semibold text-ink-heading">Sales &amp; Margin</h2>
+            <LineItem label="Gross Sale" value={report.grossSale} />
             <LineItem label="Coupon Discount" value={`-${report.couponDiscount}`} muted />
+            <div className="border-t border-hairline pt-1.5">
+              <LineItem label="Net Sale" value={report.netSale} />
+            </div>
             <LineItem label="Vendor Cost" value={`-${report.vendorCost}`} muted />
             <div className="border-t border-hairline pt-1.5">
               <LineItem label="Margin (cross-check)" value={report.margin} />
@@ -129,8 +137,14 @@ export function PnlReport() {
           </div>
 
           <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-surface-1 p-5">
-            <h2 className="mb-2 text-sm font-semibold text-ink-heading">Other Figures (informational)</h2>
-            <LineItem label="Gateway Charges" value={report.gatewayCharges} muted />
+            <h2 className="mb-2 text-sm font-semibold text-ink-heading">Collection &amp; Gateway</h2>
+            <LineItem label="Amount Collected" value={report.collected} />
+            <LineItem label="Gateway Fee (kept by the gateway)" value={`-${report.gatewayFees}`} muted />
+            <div className="border-t border-hairline pt-1.5">
+              <LineItem label="Net Received" value={report.netReceived} />
+            </div>
+            <LineItem label="Gateway Charge Paid by Customers" value={report.gatewayCharged} muted />
+            <LineItem label="Gateway Cost to Us" value={report.gatewayCost} muted />
             <LineItem label="GST Collected" value={report.gstCollected} muted />
             <LineItem label="Refunds" value={`-${report.refunds}`} muted />
           </div>
@@ -149,7 +163,7 @@ export function PnlReport() {
 
           <div className="flex flex-col gap-1 rounded-xl border border-ink-accent/30 bg-ink-accent/5 p-5 lg:col-span-2">
             <LineItem label="Net P&L" value={report.netPnl} emphasis />
-            <p className="mt-1 text-xs text-ink-tertiary">Revenue − Coupon Discount − Vendor Cost − Refunds − Total Expenses</p>
+            <p className="mt-1 text-xs text-ink-tertiary">Net Sale − Vendor Cost − Gateway Cost to Us − Refunds − Total Expenses</p>
           </div>
 
           <div className="flex flex-col gap-2 rounded-xl border border-hairline bg-surface-1 p-5 lg:col-span-2">

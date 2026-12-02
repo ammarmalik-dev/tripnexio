@@ -1,6 +1,7 @@
 import { db } from "../db";
 import type { Prisma } from "../../generated/prisma/client";
 import { paymentTotal } from "../payments/totals";
+import { paymentSettlement } from "../payments/gateway-fee";
 import { bookingScopeWhere, paymentScopeWhere, round2 } from "./scope";
 import { previousPeriod } from "./query";
 import type { ReportFilters } from "./types";
@@ -16,9 +17,9 @@ import { quotationCost } from "./finance/shared";
  * - A payment "succeeded in range" = status SUCCESS with updatedAt in range
  *   (Payment has no dedicated succeeded-at timestamp).
  * - Revenue per payment = amount − couponDiscount (clamped at 0, the same
- *   net figure paymentTotal() starts from), EXCLUDING GST and gateway fee —
- *   both are pass-throughs, not margin.
- * - Collected per payment = paymentTotal() (net + GST + gateway fee).
+ *   net figure paymentTotal() starts from), EXCLUDING GST and gateway fee.
+ *   The gateway fee the customer didn't cover is its own line (gateway-fee.ts).
+ * - Collected per payment = net + GST + gateway charge, or the actual amount entered on the invoice edit.
  *
  * Queries run one after another (the local prisma dev DB drops connections
  * under parallel bursts).
@@ -26,9 +27,12 @@ import { quotationCost } from "./finance/shared";
 
 export type ManagementLineKey =
   | "sales"
+  | "grossSale"
+  | "couponDiscount"
   | "revenue"
   | "cost"
   | "grossProfit"
+  | "gatewayCost"
   | "refunds"
   | "expenses"
   | "netProfit"
@@ -65,6 +69,9 @@ export interface ManagementReport {
 interface PeriodFigures {
   sales: number;
   bookingCount: number;
+  grossSale: number;
+  couponDiscount: number;
+  gatewayCost: number;
   revenue: number;
   paymentCount: number;
   cost: number;
@@ -115,17 +122,30 @@ async function computePeriod(filters: ReportFilters): Promise<PeriodFigures> {
       couponDiscount: true,
       gstAmount: true,
       gatewayFee: true,
+      gatewayFeeAbsorbed: true,
+      gatewayFeeByMethod: true,
+      method: true,
+      invoiceOverride: true,
       booking: { select: { lead: { select: { quotations: { where: { isSelected: true }, select: { vendorCost: true, sellingPrice: true, margin: true }, take: 1 } } } } },
     },
   });
   let revenue = 0;
+  let grossSale = 0;
+  let couponDiscount = 0;
+  let gatewayCost = 0;
   let gstCollected = 0;
   let collected = 0;
+  let netReceived = 0;
   const costByBooking = new Map<string, number>();
   for (const payment of payments) {
     revenue += Math.max(0, num(payment.amount) - num(payment.couponDiscount));
+    grossSale += num(payment.amount);
+    couponDiscount += num(payment.couponDiscount);
+    const settlement = paymentSettlement(payment);
+    gatewayCost += settlement.cost;
+    netReceived += settlement.netReceived;
     gstCollected += num(payment.gstAmount);
-    collected += paymentTotal(payment);
+    collected += settlement.collected;
     // A booking's vendor cost is recognised once, in the period its PRIMARY payment succeeded —
     // an EXTRA (add-on) payment later must not count the same vendor cost again.
     if (payment.purpose === "PRIMARY" && !costByBooking.has(payment.bookingId)) {
@@ -153,14 +173,17 @@ async function computePeriod(filters: ReportFilters): Promise<PeriodFigures> {
   const expenses = expenseRows.reduce((sum, expense) => sum + num(expense.amount) + num(expense.gstAmount), 0);
 
   const grossProfit = revenue - cost;
-  const netProfit = grossProfit - refunds - expenses;
+  const netProfit = grossProfit - gatewayCost - refunds - expenses;
   // Client doc 16 Nov (H11) — GST collected less the refunded payments' GST share.
   const gstLiability = Math.max(0, gstCollected - gstRefunded);
-  const cashPosition = collected - refunds - expenses;
+  const cashPosition = netReceived - refunds - expenses;
 
   return {
     sales: round2(sales),
     bookingCount: bookings.length,
+    grossSale: round2(grossSale),
+    couponDiscount: round2(couponDiscount),
+    gatewayCost: round2(gatewayCost),
     revenue: round2(revenue),
     paymentCount: payments.length,
     cost: round2(cost),
@@ -207,8 +230,26 @@ export async function buildManagementReport(filters: ReportFilters): Promise<Man
       detail: plural(current.bookingCount, "booking"),
     },
     {
+      key: "grossSale",
+      label: "Gross Sale",
+      kind: "total",
+      value: current.grossSale,
+      previousValue: previous.grossSale,
+      definition: "Successful payments in the period before coupon discounts, excluding GST and gateway fee.",
+      detail: plural(current.paymentCount, "payment"),
+    },
+    {
+      key: "couponDiscount",
+      label: "Coupon Discount",
+      kind: "decrease",
+      value: current.couponDiscount,
+      previousValue: previous.couponDiscount,
+      definition: "Coupon discounts on those payments.",
+      detail: "",
+    },
+    {
       key: "revenue",
-      label: "Revenue",
+      label: "Net Sale (Revenue)",
       kind: "total",
       value: current.revenue,
       previousValue: previous.revenue,
@@ -231,6 +272,15 @@ export async function buildManagementReport(filters: ReportFilters): Promise<Man
       value: current.grossProfit,
       previousValue: previous.grossProfit,
       definition: "Revenue − Cost.",
+      detail: "",
+    },
+    {
+      key: "gatewayCost",
+      label: "Gateway Cost",
+      kind: "decrease",
+      value: current.gatewayCost,
+      previousValue: previous.gatewayCost,
+      definition: "The gateway's fee (by the method the customer used, or the actual fee entered on the invoice) not covered by the gateway charge the customer paid; a difference between the billed and the actually collected amount is included.",
       detail: "",
     },
     {
@@ -257,7 +307,7 @@ export async function buildManagementReport(filters: ReportFilters): Promise<Man
       kind: "total",
       value: current.netProfit,
       previousValue: previous.netProfit,
-      definition: "Gross Profit − Refunds − Expenses.",
+      definition: "Gross Profit − Gateway Cost − Refunds − Expenses.",
       detail: "",
     },
     {
@@ -275,7 +325,7 @@ export async function buildManagementReport(filters: ReportFilters): Promise<Man
       kind: "info",
       value: current.cashPosition,
       previousValue: previous.cashPosition,
-      definition: "Net cash movement in the period: everything collected on successful payments (including GST and gateway fee) − completed refunds − expenses. Not a bank balance — no bank ledger exists in the system.",
+      definition: "Net cash movement in the period: net received on successful payments (the amount collected, including GST, less the gateway's fee) − completed refunds − expenses. Not a bank balance — no bank ledger exists in the system.",
       detail: "",
     },
   ];

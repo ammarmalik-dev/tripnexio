@@ -12,9 +12,25 @@ import { useConfirmAction } from "@/components/ui/ConfirmActionDialog";
 interface TaxFeeConfigData {
   gstRatePercent: string;
   gatewayFeePercent: string;
+  upiFeePercent: string | null;
+  cardFeePercent: string | null;
+  netBankingFeePercent: string | null;
   gatewayFeeChargedToCustomer: boolean;
   updatedAt: string;
 }
+
+/** I9 — the gateway's own rate per payment method; blank = the general rate. */
+const METHOD_FIELDS = [
+  { key: "upiFeePercent", label: "UPI (%)" },
+  { key: "cardFeePercent", label: "Card (%)" },
+  { key: "netBankingFeePercent", label: "Net Banking (%)" },
+] as const;
+type MethodRates = Record<(typeof METHOD_FIELDS)[number]["key"], string>;
+const methodRatesOf = (config: TaxFeeConfigData): MethodRates => ({
+  upiFeePercent: config.upiFeePercent ?? "",
+  cardFeePercent: config.cardFeePercent ?? "",
+  netBankingFeePercent: config.netBankingFeePercent ?? "",
+});
 
 type FetchState = "loading" | "success" | "error";
 
@@ -23,6 +39,7 @@ export function TaxFeeConfigManager() {
   const [config, setConfig] = useState<TaxFeeConfigData | null>(null);
   const [gstRatePercent, setGstRatePercent] = useState("");
   const [gatewayFeePercent, setGatewayFeePercent] = useState("");
+  const [methodRates, setMethodRates] = useState<MethodRates>({ upiFeePercent: "", cardFeePercent: "", netBankingFeePercent: "" });
   const [chargedToCustomer, setChargedToCustomer] = useState(true);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [errorMessage, setErrorMessage] = useState("");
@@ -41,6 +58,7 @@ export function TaxFeeConfigManager() {
         setConfig(result);
         setGstRatePercent(result.gstRatePercent);
         setGatewayFeePercent(result.gatewayFeePercent);
+        setMethodRates(methodRatesOf(result));
         setChargedToCustomer(result.gatewayFeeChargedToCustomer);
         setState("success");
       } catch (error) {
@@ -58,7 +76,8 @@ export function TaxFeeConfigManager() {
 
   const dirty =
     config != null &&
-    (gstRatePercent !== config.gstRatePercent || gatewayFeePercent !== config.gatewayFeePercent || chargedToCustomer !== config.gatewayFeeChargedToCustomer);
+    (gstRatePercent !== config.gstRatePercent || gatewayFeePercent !== config.gatewayFeePercent || chargedToCustomer !== config.gatewayFeeChargedToCustomer ||
+      METHOD_FIELDS.some(({ key }) => methodRates[key].trim() !== methodRatesOf(config)[key]));
 
   const handleSave = async () => {
     const reason = await confirm({
@@ -74,12 +93,14 @@ export function TaxFeeConfigManager() {
         gstRatePercent: Number(gstRatePercent),
         gatewayFeePercent: Number(gatewayFeePercent),
         gatewayFeeChargedToCustomer: chargedToCustomer,
+        ...Object.fromEntries(METHOD_FIELDS.map(({ key }) => [key, methodRates[key].trim() === "" ? null : Number(methodRates[key])])),
         reason,
       });
       toast.success("Tax/fee configuration updated — new payments will use these rates.");
       setConfig(updated);
       setGstRatePercent(updated.gstRatePercent);
       setGatewayFeePercent(updated.gatewayFeePercent);
+      setMethodRates(methodRatesOf(updated));
       setChargedToCustomer(updated.gatewayFeeChargedToCustomer);
     } catch (error) {
       if (error instanceof ApiError && error.fieldErrors) setErrors(error.fieldErrors);
@@ -137,6 +158,29 @@ export function TaxFeeConfigManager() {
           disabled={saving}
         />
       </div>
+      <fieldset className="flex flex-col gap-2 rounded-lg border border-hairline px-4 py-3">
+        <legend className="px-1 text-sm font-medium text-ink-primary">Gateway fee by payment method</legend>
+        <p className="text-xs text-ink-tertiary">
+          What the gateway really keeps. After a payment, the method the customer used is read from the gateway and the fee at this rate is
+          recorded for the P&amp;L. Blank = the general rate above. The customer&apos;s payable amount doesn&apos;t change.
+        </p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {METHOD_FIELDS.map(({ key, label }) => (
+            <TextField
+              key={key}
+              label={label}
+              name={key}
+              type="number"
+              min={0}
+              step="0.01"
+              value={methodRates[key]}
+              onChange={(event) => setMethodRates((current) => ({ ...current, [key]: event.target.value }))}
+              error={errors[key]?.[0]}
+              disabled={saving}
+            />
+          ))}
+        </div>
+      </fieldset>
       <label className="flex items-start gap-3 rounded-lg border border-hairline px-4 py-3">
         <input
           type="checkbox"
@@ -154,8 +198,7 @@ export function TaxFeeConfigManager() {
         </span>
       </label>
       <p className="text-xs text-ink-tertiary">
-        Applied to every new payment&apos;s base amount when a booking&apos;s payment is created — see{" "}
-        <code>src/app/api/bookings/[id]/payments/route.ts</code>. Existing payments already created keep their original
+        Applied to every new payment&apos;s base amount when a booking&apos;s payment is created. Existing payments already created keep their original
         amounts; only new ones use the updated rates.
       </p>
       <div className="flex justify-end">

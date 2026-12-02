@@ -41,14 +41,14 @@ export class MockPaymentGateway implements PaymentGateway {
 
   /** The mock keeps no link state: a mock payment completes only through its signed webhook (/api/pay/[token]/mock-pay). */
   async fetchPaymentLinkStatus(_gatewayRef: string): Promise<GatewayLinkStatus> {
-    return { paid: false, gatewayPaymentId: null, amountInPaise: null, currency: null };
+    return { paid: false, gatewayPaymentId: null, amountInPaise: null, currency: null, method: null };
   }
 
   verifyAndParseWebhook(rawBody: string, signatureHeader: string | null): GatewayWebhookEvent | null {
     if (!signatureHeader || !this.webhookSecret) return null;
     if (!verifyMockSignature(rawBody, signatureHeader, this.webhookSecret)) return null;
 
-    let payload: { event?: string; gatewayRef?: string; gatewayPaymentId?: string; amountInPaise?: number; currency?: string; eventId?: string };
+    let payload: { event?: string; gatewayRef?: string; gatewayPaymentId?: string; amountInPaise?: number; currency?: string; eventId?: string; method?: string };
     try {
       payload = JSON.parse(rawBody);
     } catch {
@@ -62,6 +62,7 @@ export class MockPaymentGateway implements PaymentGateway {
       amountInPaise: typeof payload.amountInPaise === "number" ? payload.amountInPaise : null,
       currency: payload.currency ?? null,
       eventId: payload.eventId ?? null,
+      method: payload.method ?? null,
     };
 
     if (payload.event === "payment.success") {

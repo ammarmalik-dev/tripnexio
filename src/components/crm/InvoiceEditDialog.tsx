@@ -27,6 +27,11 @@ interface EditableInvoice {
   vendors: { id: string; name: string }[];
   actualCollected: number | null;
   actualGatewayFee: number | null;
+  /** Client doc 16 Nov (I9). */
+  paidWith: string | null;
+  configuredGatewayFee: number;
+  gatewayFeeBasis: "CONFIGURED" | "ACTUAL";
+  amountBilled: number;
 }
 
 interface LineDraft {
@@ -53,6 +58,7 @@ export function InvoiceEditDialog({ paymentId, onClose }: { paymentId: string; o
   const [vendorCost, setVendorCost] = useState("");
   const [actualCollected, setActualCollected] = useState("");
   const [actualGatewayFee, setActualGatewayFee] = useState("");
+  const [feeBasis, setFeeBasis] = useState<"CONFIGURED" | "ACTUAL">("CONFIGURED");
   const [saving, setSaving] = useState(false);
   const { confirm, dialog } = useConfirmAction();
 
@@ -68,6 +74,7 @@ export function InvoiceEditDialog({ paymentId, onClose }: { paymentId: string; o
         setVendorId(result.vendorId ?? "");
         setVendorCost(result.vendorCost != null ? String(result.vendorCost) : "");
         setActualCollected(result.actualCollected != null ? String(result.actualCollected) : "");
+        setFeeBasis(result.gatewayFeeBasis);
         setActualGatewayFee(result.actualGatewayFee != null ? String(result.actualGatewayFee) : "");
       } catch (loadError) {
         if (!cancelled) setError(loadError instanceof ApiError ? loadError.message : "Couldn't load the invoice.");
@@ -89,6 +96,10 @@ export function InvoiceEditDialog({ paymentId, onClose }: { paymentId: string; o
       toast.error("Each line needs a description, and amounts can't be negative.");
       return;
     }
+    if (!reset && feeBasis === "ACTUAL" && actualGatewayFee.trim() === "") {
+      toast.error("Enter the actual gateway fee, or use the configured one.");
+      return;
+    }
     const reason = await confirm({
       title: reset ? "Reset this invoice?" : `Save the edited invoice ${invoice?.invoiceNumber ?? ""}?`,
       description: reset ? "The invoice goes back to the figures computed from the booking." : `New grand total ${formatCurrency(total)}. The payment itself doesn't change.`,
@@ -107,6 +118,7 @@ export function InvoiceEditDialog({ paymentId, onClose }: { paymentId: string; o
               ...(vendorCost.trim() !== "" && num(vendorCost) !== invoice?.vendorCost ? { vendorCost: num(vendorCost) } : {}),
               ...(actualCollected.trim() !== "" ? { actualCollected: num(actualCollected) } : {}),
               ...(actualGatewayFee.trim() !== "" ? { actualGatewayFee: num(actualGatewayFee) } : {}),
+              gatewayFeeBasis: feeBasis,
               reason,
             });
       toast.success(reset ? "Invoice reset." : "Invoice saved.");
@@ -213,9 +225,37 @@ export function InvoiceEditDialog({ paymentId, onClose }: { paymentId: string; o
               </label>
               <label className="flex flex-col gap-1 text-xs text-ink-secondary">
                 <span className="font-medium">Actual gateway fee charged (₹, optional)</span>
-                {input(actualGatewayFee, setActualGatewayFee, "Actual gateway fee")}
+                {input(
+                  actualGatewayFee,
+                  (value) => {
+                    setActualGatewayFee(value);
+                    setFeeBasis(value.trim() === "" ? "CONFIGURED" : "ACTUAL");
+                  },
+                  "Actual gateway fee"
+                )}
               </label>
             </div>
+            <fieldset className="flex flex-col gap-2 rounded-lg border border-hairline px-4 py-3 text-sm text-ink-secondary">
+              <legend className="px-1 text-xs font-medium">Gateway fee used in the P&amp;L{invoice.paidWith ? ` — paid by ${invoice.paidWith}` : ""}</legend>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="gatewayFeeBasis" checked={feeBasis === "CONFIGURED"} onChange={() => setFeeBasis("CONFIGURED")} />
+                  Configured fee {formatCurrency(invoice.configuredGatewayFee)}
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="radio" name="gatewayFeeBasis" checked={feeBasis === "ACTUAL"} onChange={() => setFeeBasis("ACTUAL")} disabled={actualGatewayFee.trim() === ""} />
+                  Actual fee {actualGatewayFee.trim() === "" ? "(enter it above)" : formatCurrency(num(actualGatewayFee))}
+                </label>
+              </div>
+              <p>
+                Net received{" "}
+                <span className="font-semibold text-ink-heading">
+                  {formatCurrency(
+                    (actualCollected.trim() === "" ? invoice.amountBilled : num(actualCollected)) - (feeBasis === "ACTUAL" ? num(actualGatewayFee) : invoice.configuredGatewayFee)
+                  )}
+                </span>
+              </p>
+            </fieldset>
             <div className="flex flex-wrap items-end justify-between gap-3 border-t border-hairline pt-3">
               <label className="flex w-40 flex-col gap-1 text-xs text-ink-secondary">
                 <span className="font-medium">GST amount (₹)</span>

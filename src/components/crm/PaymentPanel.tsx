@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { DOCUMENT_UPLOAD_ACCEPT } from "@/lib/uploads/document-rules";
 import { useState, type ChangeEvent } from "react";
 import { AlertTriangle, Upload } from "lucide-react";
+import { GATEWAY_METHOD_LABELS, type GatewayMethod } from "@/lib/payments/gateway-fee";
 import { Button } from "@/components/ui/Button";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 import { RefundStatusControl } from "./RefundStatusControl";
@@ -43,6 +44,8 @@ export interface PaymentData {
   couponDiscount: string | null;
   gstAmount: string;
   gatewayFee: string;
+  /** I9 — how the customer paid (UPI / CARD / NET_BANKING / OTHER), from the gateway after payment. */
+  gatewayMethod?: string | null;
   status: PaymentStatus;
   gatewayRef: string | null;
   paymentLink: string | null;
@@ -226,6 +229,12 @@ export function PaymentPanel({
           <dt className="text-xs text-ink-tertiary">Total</dt>
           <dd className="font-semibold text-ink-heading">{money(total)}</dd>
         </div>
+        {payment.gatewayMethod && payment.gatewayMethod in GATEWAY_METHOD_LABELS ? (
+          <div className="flex flex-col">
+            <dt className="text-xs text-ink-tertiary">Paid by</dt>
+            <dd className="font-medium text-ink-primary">{GATEWAY_METHOD_LABELS[payment.gatewayMethod as GatewayMethod]}</dd>
+          </div>
+        ) : null}
       </dl>
 
       {payment.status === "PENDING" && payment.paymentLink ? (

@@ -95,6 +95,7 @@ export class CashfreeGateway implements PaymentGateway {
       gatewayPaymentId: null,
       amountInPaise: typeof link.link_amount_paid === "number" ? Math.round(link.link_amount_paid * 100) : null,
       currency: link.link_currency ?? null,
+      method: null,
     };
   }
 
@@ -127,6 +128,8 @@ export class CashfreeGateway implements PaymentGateway {
       amountInPaise: typeof data?.link_amount_paid === "number" ? Math.round(data.link_amount_paid * 100) : null,
       currency: data?.link_currency ?? null,
       eventId: null,
+      // The payment-link event carries no method: the general rate applies.
+      method: null,
     };
     if (data?.link_status === "PAID") return { type: "PAYMENT_SUCCESS", ...details };
     if (data?.link_status === "EXPIRED" || data?.link_status === "CANCELLED") return { type: "PAYMENT_FAILED", ...details };

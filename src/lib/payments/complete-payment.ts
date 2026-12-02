@@ -4,6 +4,9 @@ import { writeAudit } from "../audit/log";
 import { nextInvoiceNumber } from "../invoices/invoice-number";
 import { applySystemEvent, type StatusNotification } from "../service-status/engine";
 import { purchasePlansForPayment } from "../protection-plan/lifecycle";
+import { TAX_FEE_CONFIG_ID } from "../settings/tax-fee-config";
+import { GATEWAY_METHOD_LABELS, configuredGatewayFee, gatewayMethodOf } from "./gateway-fee";
+import { paymentTotal } from "./totals";
 import { onSpecialFareExtraPaymentSuccess } from "../special-fare/post-payment";
 
 type PaymentWithBookingLead = Payment & { booking: Booking & { lead: Lead } };
@@ -27,11 +30,16 @@ export async function completePaymentSuccess(
   tx: Prisma.TransactionClient,
   payment: PaymentWithBookingLead,
   actor: ActorInfo,
-  options: { gatewayRef?: string } = {}
+  options: { gatewayRef?: string; /** I9 — how the customer paid, as the gateway names it. */ paidWith?: string | null } = {}
 ): Promise<{ payment: Payment; booking: Booking; lead: Lead; didTransition: boolean; statusNotifications: StatusNotification[] }> {
   if (payment.status === "SUCCESS") {
     return { payment, booking: payment.booking, lead: payment.booking.lead, didTransition: false, statusNotifications: [] };
   }
+
+  // I9 — the gateway's fee for the method really used (an online payment only; a bank transfer has none).
+  const feeRates = payment.method === "GATEWAY" ? await tx.taxFeeConfig.findUnique({ where: { id: TAX_FEE_CONFIG_ID } }) : null;
+  const gatewayMethod = payment.method === "GATEWAY" ? gatewayMethodOf(options.paidWith) : null;
+  const gatewayFeeByMethod = feeRates ? configuredGatewayFee(paymentTotal(payment), feeRates, gatewayMethod) : null;
 
   const updatedPayment = await tx.payment.update({
     where: { id: payment.id },
@@ -39,6 +47,8 @@ export async function completePaymentSuccess(
       status: "SUCCESS",
       gatewayRef: options.gatewayRef ?? payment.gatewayRef ?? undefined,
       invoiceNumber: payment.invoiceNumber ?? (await nextInvoiceNumber(tx)),
+      gatewayMethod,
+      gatewayFeeByMethod,
     },
   });
   await writeAudit(tx, {
@@ -46,7 +56,7 @@ export async function completePaymentSuccess(
     entityId: payment.id,
     action: "STATUS_CHANGE",
     byUserId: actor.byUserId,
-    note: `${payment.status} -> SUCCESS (${actor.actorLabel})`,
+    note: `${payment.status} -> SUCCESS (${actor.actorLabel})${gatewayMethod ? `; paid by ${GATEWAY_METHOD_LABELS[gatewayMethod]}` : ""}${gatewayFeeByMethod !== null ? `, gateway fee ₹${gatewayFeeByMethod}` : ""}`,
   });
 
   // Step 22 (audit §3.2/§4.2/§7.8) — "increment Coupon.usageCount on

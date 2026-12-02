@@ -111,13 +111,14 @@ export class RazorpayGateway implements PaymentGateway {
       status?: string;
       amount_paid?: number;
       currency?: string;
-      payments?: { payment_id?: string }[] | null;
+      payments?: { payment_id?: string; method?: string }[] | null;
     };
     return {
       paid: link.status === "paid",
       gatewayPaymentId: link.payments?.[0]?.payment_id ?? null,
       amountInPaise: typeof link.amount_paid === "number" ? link.amount_paid : null,
       currency: link.currency ?? null,
+      method: link.payments?.[0]?.method ?? null,
     };
   }
 
@@ -146,6 +147,7 @@ export class RazorpayGateway implements PaymentGateway {
       amountInPaise: typeof rawAmount === "number" ? rawAmount : null,
       currency: paymentEntity?.currency ?? linkEntity?.currency ?? null,
       eventId: null,
+      method: paymentEntity?.method ?? null,
     };
 
     if (payload.event === "payment_link.paid") {
@@ -162,7 +164,7 @@ interface RazorpayWebhookPayload {
   event: string;
   payload?: {
     payment_link?: { entity?: { id?: string; amount_paid?: number; currency?: string } };
-    payment?: { entity?: { id?: string; amount?: number; currency?: string } };
+    payment?: { entity?: { id?: string; amount?: number; currency?: string; method?: string } };
   };
 }
 

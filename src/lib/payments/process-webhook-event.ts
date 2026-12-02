@@ -79,7 +79,7 @@ export async function processGatewayWebhookEvent(input: {
 
       const result = await db.$transaction(async (tx) => {
         await recordEvent(tx, "COMPLETED");
-        return completePaymentSuccess(tx, payment, actor);
+        return completePaymentSuccess(tx, payment, actor, { paidWith: event.method });
       });
       if (result.didTransition) {
         await notifyPaymentReceived(result.payment.id, result.statusNotifications);

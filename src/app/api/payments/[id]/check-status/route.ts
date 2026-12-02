@@ -78,7 +78,7 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
       completePaymentSuccess(tx, payment, {
         byUserId: session.id,
         actorLabel: `confirmed paid by ${gateway.providerName} on a status check by ${session.name}${linkStatus.gatewayPaymentId ? `, gateway payment ${linkStatus.gatewayPaymentId}` : ""}`,
-      })
+      }, { paidWith: linkStatus.method })
     );
     if (result.didTransition) {
       await notifyPaymentReceived(result.payment.id, result.statusNotifications);

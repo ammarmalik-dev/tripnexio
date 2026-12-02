@@ -8,7 +8,10 @@ import { requirePermission } from "@/lib/auth/require-permission";
 import { readBodyReason } from "@/lib/api/sensitive-reason";
 import { withReason } from "@/lib/validation/sensitive-action";
 import { describeError } from "@/lib/api/describe-error";
+import { GATEWAY_METHOD_LABELS, paymentSettlement, type GatewayMethod } from "@/lib/payments/gateway-fee";
 import { buildPaymentInvoiceDocument, parseInvoiceOverride } from "@/lib/invoices/invoice-document";
+
+const SETTLEMENT_SELECT = { method: true, amount: true, couponDiscount: true, gstAmount: true, gatewayFee: true, gatewayFeeAbsorbed: true, gatewayFeeByMethod: true, invoiceOverride: true } as const;
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -36,6 +39,8 @@ const editSchema = z.union([
     /** Client doc 16 Nov (I9) — what was really collected and the provider's real gateway fee (shown on the invoice record). */
     actualCollected: money.optional(),
     actualGatewayFee: money.optional(),
+    /** I9 — which fee the P&L uses: the one configured for the payment method, or the actual one entered here. */
+    gatewayFeeBasis: z.enum(["CONFIGURED", "ACTUAL"]).optional(),
   }),
 ]);
 
@@ -67,11 +72,12 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
   if (auth.error) return auth.error;
   const { id } = await params;
   try {
-    const payment = await db.payment.findUnique({ where: { id }, select: { status: true, invoiceOverride: true, booking: { select: { leadId: true } } } });
+    const payment = await db.payment.findUnique({ where: { id }, select: { ...SETTLEMENT_SELECT, status: true, gatewayMethod: true, booking: { select: { leadId: true } } } });
     if (!payment) return jsonError(404, "Payment not found.");
     if (payment.status !== "SUCCESS") return jsonError(409, "Only a successful payment has an invoice.");
     const invoice = await buildPaymentInvoiceDocument(id);
     if (!invoice) return jsonError(409, "Only a successful payment has an invoice.");
+    const settlement = paymentSettlement(payment);
     return jsonSuccess({
       invoiceNumber: invoice.invoiceNumber,
       feeLabel: invoice.feeLabel,
@@ -82,6 +88,11 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       gatewayFee: invoice.gatewayFee,
       grandTotal: invoice.grandTotal,
       // Client doc 16 Nov (I7 / I9) — the booking's vendor + cost (selected quotation) and the recorded actual amounts.
+      // I9 — how the customer paid, the fee configured for that method and the basis the P&L uses.
+      paidWith: payment.method === "BANK_TRANSFER" ? "Bank transfer" : payment.gatewayMethod ? (GATEWAY_METHOD_LABELS[payment.gatewayMethod as GatewayMethod] ?? null) : null,
+      configuredGatewayFee: settlement.configuredFee,
+      gatewayFeeBasis: settlement.basis,
+      amountBilled: settlement.billed,
       ...(await vendorAndActuals(payment.booking.leadId, payment.invoiceOverride)),
     });
   } catch (error) {
@@ -118,12 +129,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (payment.status !== "SUCCESS") return jsonError(409, "Only a successful payment has an invoice.");
 
     const edit = "reset" in parsed.data ? null : parsed.data;
+    if (edit?.gatewayFeeBasis === "ACTUAL" && edit.actualGatewayFee == null) return jsonError(400, "Enter the actual gateway fee to use it.", { actualGatewayFee: ["Enter the actual gateway fee"] });
     const override = edit
       ? ({
           lines: edit.lines,
           gstAmount: edit.gstAmount,
           ...(edit.actualCollected != null ? { actualCollected: edit.actualCollected } : {}),
           ...(edit.actualGatewayFee != null ? { actualGatewayFee: edit.actualGatewayFee } : {}),
+          ...(edit.gatewayFeeBasis ? { gatewayFeeBasis: edit.gatewayFeeBasis } : {}),
           note: reason ?? "",
           editedBy: session.name,
           editedAt: new Date().toISOString(),
@@ -136,7 +149,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const summary = edit
       ? `edited: ${before ? `was [${lineText(before.lines)}; GST ₹${before.gstAmount}] ` : ""}now [${lineText(edit.lines)}; GST ₹${edit.gstAmount}]` +
         (edit.actualCollected != null ? `; actual collected ₹${edit.actualCollected}` : "") +
-        (edit.actualGatewayFee != null ? `; actual gateway fee ₹${edit.actualGatewayFee}` : "")
+        (edit.actualGatewayFee != null ? `; actual gateway fee ₹${edit.actualGatewayFee}` : "") +
+        (edit.gatewayFeeBasis ? `; P&L uses the ${edit.gatewayFeeBasis === "ACTUAL" ? "actual" : "configured"} gateway fee` : "")
       : "reset to the computed figures";
 
     // The vendor + cost live on the booking's selected quotation (the P&L reads it from there).

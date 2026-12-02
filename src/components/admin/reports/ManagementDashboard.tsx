@@ -18,7 +18,7 @@ type FetchState = "loading" | "success" | "error";
 const SUPPORTED_FILTERS: ReportFilterKey[] = SCOPE_FILTERS;
 
 /** Lines where a DEcrease is the good direction (costs). */
-const LOWER_IS_BETTER = new Set<ManagementLine["key"]>(["cost", "refunds", "expenses"]);
+const LOWER_IS_BETTER = new Set<ManagementLine["key"]>(["couponDiscount", "cost", "gatewayCost", "refunds", "expenses"]);
 
 function Delta({ line }: { line: ManagementLine }) {
   const diff = line.value - line.previousValue;
@@ -98,8 +98,8 @@ function Waterfall({ lines, currencyCode }: { lines: ManagementLine[]; currencyC
         );
       })}
       <p className="mt-1 text-xs text-ink-tertiary">
-        Blue bars are levels (Sales, Revenue, Gross Profit, Net Profit); red bars are deductions from the figure above them. Sales and
-        Revenue are measured on different bases (bookings created vs payments received), so Revenue is a new level, not Sales minus
+        Blue bars are levels (Sales, Gross Sale, Net Sale, Gross Profit, Net Profit); red bars are deductions from the figure above them. Sales and
+        Gross Sale are measured on different bases (bookings created vs payments received), so Gross Sale is a new level, not Sales minus
         something.
       </p>
     </div>

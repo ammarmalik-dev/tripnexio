@@ -117,8 +117,9 @@ export function RevenueReport() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-surface-1 p-5">
             <h2 className="mb-2 text-sm font-semibold text-ink-heading">Revenue</h2>
-            <LineItem label="Gross Revenue" value={report.grossRevenue} />
+            <LineItem label="Gross Sale" value={report.grossRevenue} />
             <LineItem label="Coupon Discount" value={`-${report.couponDiscount}`} muted />
+            <LineItem label="Net Sale" value={(Number(report.grossRevenue) - Number(report.couponDiscount)).toFixed(2)} />
             <LineItem label="Refunds" value={`-${report.refunds}`} muted />
             <div className="border-t border-hairline pt-1.5">
               <LineItem label="Net Revenue" value={report.netRevenue} emphasis />
