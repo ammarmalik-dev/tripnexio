@@ -118,9 +118,6 @@ function quoteToFormValues(quotation: QuoteCardData, flightQuote: boolean): Part
     inclusions: quotation.inclusions?.length ? (quotation.inclusions.join("\n") as unknown as string[]) : undefined,
     exclusions: quotation.exclusions?.length ? (quotation.exclusions.join("\n") as unknown as string[]) : undefined,
     flightTicketPrice: toNumber(quotation.flightTicketPrice),
-    // Always sent back on a non-flight edit so the server re-validates it
-    // against the (possibly changed) total; "" clears it.
-    couponCode: flightQuote ? undefined : (quotation.couponCode ?? ""),
     // B32 — an Airport-to-Airport option's own flights (older options without airport codes start empty).
     a2aFlights: (() => {
       const block = parseOperationalBlock(quotation.operationalBlock);

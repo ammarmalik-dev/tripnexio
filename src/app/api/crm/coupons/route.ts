@@ -8,12 +8,8 @@ import { assertServiceAccess } from "@/lib/auth/service-scope";
 import { assertOwnsRecord } from "@/lib/auth/ownership";
 import { getEmployeeCouponCap } from "@/lib/settings/coupon-config";
 import { writeAudit } from "@/lib/audit/log";
-import { isFlightQuote } from "@/lib/quotations/pricing";
 import { describeError } from "@/lib/api/describe-error";
-import { couponServicesLabel } from "@/lib/coupons/service-restriction";
-import { ServiceType, type ServiceType as ServiceTypeValue } from "@/generated/prisma/enums";
-
-const serviceTypeValues = Object.values(ServiceType) as [ServiceTypeValue, ...ServiceTypeValue[]];
+import { COUPON_SERVICES, couponServiceError, couponServicesLabel, isCouponService } from "@/lib/coupons/service-restriction";
 
 /**
  * Client corrections 2026-10-05 — coupons staff may apply in the CRM: active,
@@ -28,6 +24,8 @@ export async function GET(request: NextRequest) {
   // Admin handover §17 — ?leadId= suggests only the codes valid for that lead's service (and the lead's own codes).
   const leadId = request.nextUrl.searchParams.get("leadId");
   const lead = leadId ? await db.lead.findUnique({ where: { id: leadId }, select: { id: true, serviceType: true } }) : null;
+  // I11 — no coupons outside New Visa / OTB / Return Ticket.
+  if (lead && !isCouponService(lead.serviceType)) return jsonSuccess([]);
   const coupons = await db.coupon.findMany({
     where: {
       active: true,
@@ -48,10 +46,10 @@ const createSchema = z.object({
   leadReference: z.string().trim().max(40).optional(),
   amount: z.number().int("Use a whole rupee amount").min(1, "Enter the discount"),
   validDays: z.number().int().min(1).max(30).default(7),
-  /** Admin handover §17 — services the code is valid for (empty = every service). Ignored when a lead is given: the coupon then covers that lead's service only. */
+  /** Admin handover §17 — services the code is valid for (New Visa / OTB / Return Ticket; empty = all three). Ignored when a lead is given: the coupon then covers that lead's service only. */
   serviceTypes: z
-    .array(z.enum(serviceTypeValues, { error: "Pick a valid service" }))
-    .max(serviceTypeValues.length)
+    .array(z.enum(COUPON_SERVICES, { error: "Coupons are for New Visa, OTB and Return Ticket only" }))
+    .max(COUPON_SERVICES.length)
     .transform((values) => Array.from(new Set(values)))
     .default([]),
 });
@@ -82,9 +80,6 @@ export async function POST(request: NextRequest) {
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) return jsonError(400, "Please check the highlighted fields.", parsed.error.flatten().fieldErrors);
   const { leadReference, amount, validDays } = parsed.data;
-  if (parsed.data.serviceTypes.includes("FLIGHT_SPECIAL_FARE")) {
-    return jsonError(400, "Coupons don't apply to Flight Special Fare.", { serviceTypes: ["Coupons don't apply to Flight Special Fare."] });
-  }
 
   try {
     const cap = await getEmployeeCouponCap();
@@ -103,7 +98,10 @@ export async function POST(request: NextRequest) {
       if (scopeError) return scopeError;
       const ownershipError = assertOwnsRecord(session, lead.assignedStaffId);
       if (ownershipError) return ownershipError;
-      if (isFlightQuote(lead.serviceType)) return jsonError(400, "Coupons don't apply to Flight Special Fare.");
+      if (!isCouponService(lead.serviceType)) {
+        const message = couponServiceError([], lead.serviceType) ?? "Coupons can't be used for this service.";
+        return jsonError(400, message, { leadReference: [message] });
+      }
     }
 
     const serviceTypes = lead ? [lead.serviceType] : parsed.data.serviceTypes;

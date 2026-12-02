@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { ListPagination } from "@/components/crm/ListPagination";
 import { useClientPagination } from "@/components/crm/usePagination";
 import { AbandonedCouponConfigCard } from "./AbandonedCouponConfigCard";
-import { COUPON_SERVICE_OPTIONS, couponServicesLabel } from "@/lib/coupons/service-restriction";
+import { isCouponService, COUPON_SERVICE_OPTIONS, couponServicesLabel } from "@/lib/coupons/service-restriction";
 import type { CouponType, CouponCategory, ServiceType } from "../../generated/prisma/enums";
 
 interface CouponData {
@@ -70,7 +70,7 @@ function toFormState(coupon: CouponData): FormState {
     validUntil: toDateInputValue(coupon.validUntil),
     usageLimit: coupon.usageLimit == null ? "" : String(coupon.usageLimit),
     maxDiscount: coupon.maxDiscount == null ? "" : coupon.maxDiscount,
-    serviceTypes: [...(coupon.serviceTypes ?? [])].sort(),
+    serviceTypes: (coupon.serviceTypes ?? []).filter(isCouponService).sort(),
   };
 }
 
@@ -189,7 +189,7 @@ function CouponFields({
       />
       <fieldset className="sm:col-span-2">
         <legend className="text-sm font-medium text-ink-heading">Valid for services</legend>
-        <p className="mt-0.5 text-xs text-ink-tertiary">Leave all unticked to allow every service.</p>
+        <p className="mt-0.5 text-xs text-ink-tertiary">Coupons are for New Visa, OTB and Return Ticket only. Leave all unticked to allow all three.</p>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
           {COUPON_SERVICE_OPTIONS.map((option) => {
             const checked = form.serviceTypes.includes(option.value);

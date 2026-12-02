@@ -73,7 +73,7 @@ export function AbandonedCouponConfigCard() {
         setState("success");
       } catch (error) {
         if (cancelled) return;
-        setErrorMessage(error instanceof ApiError ? error.message : "Couldn't load the abandoned-quotation coupon settings.");
+        setErrorMessage(error instanceof ApiError ? error.message : "Couldn't load the coupon offer settings.");
         setState("error");
       }
     }
@@ -89,7 +89,7 @@ export function AbandonedCouponConfigCard() {
   if (state === "error" || !form || !saved) {
     return (
       <ErrorState
-        title="Couldn't load the abandoned-quotation coupon settings"
+        title="Couldn't load the coupon offer settings"
         description={errorMessage}
         action={
           <Button type="button" size="sm" onClick={() => setReloadNonce((current) => current + 1)}>
@@ -117,7 +117,7 @@ export function AbandonedCouponConfigCard() {
       const next = toForm(updated);
       setSaved(next);
       setForm(next);
-      toast.success(next.enabled ? "Abandoned-quotation coupons enabled." : "Abandoned-quotation coupon settings saved.");
+      toast.success(next.enabled ? "Coupon offers enabled." : "Coupon offer settings saved.");
     } catch (error) {
       if (error instanceof ApiError && error.fieldErrors) setErrors(error.fieldErrors);
       toast.error(error instanceof ApiError ? error.message : "Couldn't save these settings. Please try again.");
@@ -130,7 +130,7 @@ export function AbandonedCouponConfigCard() {
     <section aria-labelledby="abandoned-coupon-heading" className="flex max-w-2xl flex-col gap-4 rounded-xl border border-hairline bg-surface-1 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="abandoned-coupon-heading" className="text-sm font-semibold text-ink-heading">
-          Abandoned-Quotation Coupon (automation)
+          Coupon Offer (automation)
         </h2>
         <span
           className={cn("rounded-full px-2.5 py-1 text-xs font-medium", saved.enabled ? "bg-success/10 text-success" : "bg-ink-primary/[0.06] text-ink-secondary")}
@@ -139,10 +139,10 @@ export function AbandonedCouponConfigCard() {
         </span>
       </div>
       <p className="text-xs text-ink-tertiary">
-        When enabled, a background job sends one single-use coupon to a customer whose sent quotation expired, or whose
-        payment is still unpaid, this many hours after the quote/payment was created. Never sent to converted, lost or
-        closed leads, to customers who opted out of follow-ups, or more than once per lead. The coupon only works on that
-        customer&apos;s own request.
+        New Visa, OTB and Return Ticket customers whose payment link isn&apos;t paid this many hours after it was sent get one
+        single-use coupon by email and WhatsApp, and the same coupon once more later that day. It stops as soon as they pay, and
+        is never sent to converted, lost or closed leads or to customers who opted out. The coupon only works on that
+        customer&apos;s own request. The message text is in Admin → Notification Templates (email and WhatsApp separately).
       </p>
       <label className="flex items-center gap-2 text-sm text-ink-primary">
         <input
@@ -152,7 +152,7 @@ export function AbandonedCouponConfigCard() {
           onChange={(event) => setForm({ ...form, enabled: event.target.checked })}
           className="h-4 w-4 rounded border-hairline"
         />
-        Enable abandoned-quotation coupons
+        Enable coupon offers
       </label>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField

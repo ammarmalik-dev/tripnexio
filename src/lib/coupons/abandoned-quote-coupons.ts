@@ -10,14 +10,17 @@ import { toWhatsAppId } from "../whatsapp/phone";
 import { logReminder, wasRecentlyReminded } from "../automation/reminder-log";
 import { isAutomationEnabled, localDateOf } from "../automation/settings";
 import { money } from "../invoices/render-invoice";
+import { COUPON_SERVICES } from "./service-restriction";
+import { SERVICE_TYPE_LABELS } from "../crm/labels";
+import { siteConfig } from "../site-config";
 import { getSystemConfig } from "../settings/system-config";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const CLOSED_LEAD_STATUSES = ["CONVERTED", "LOST", "CLOSED"] as const;
 const UNPAID_PAYMENT_STATUSES = ["PENDING", "EXPIRED", "FAILED"] as const;
-/** Client doc 16 Nov (N9.2) — unpaid-quotation coupons are for these services. */
-const UNPAID_QUOTATION_SERVICES = ["VISA_CHANGE", "FLIGHT_SPECIAL_FARE", "VISA_EXTENSION"] as const;
+/** Only a recently sent payment link gets an offer — switching the job on never messages old, forgotten requests. */
+const MAX_AGE_MS = 7 * DAY_MS;
 const SECOND_SEND_AFTER_MS = 4 * 60 * 60 * 1000;
 const SECOND_SEND_EVENT = "ABANDONED_QUOTE_COUPON:SECOND";
 /** No 0/O/1/I — the code is typed by hand from an email/WhatsApp message. */
@@ -53,6 +56,12 @@ function formatLocalDate(date: Date, offsetMinutes: number): string {
   return new Date(date.getTime() + offsetMinutes * 60 * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** The customer's payment page, where the code is entered. */
+function paymentLinkOf(lead: { bookings: { customerToken: string | null }[] }): string {
+  const token = lead.bookings.find((booking) => booking.customerToken)?.customerToken;
+  return token ? `${siteConfig.url}/pay/${token}` : `${siteConfig.url}/account`;
+}
+
 type AbandonReason = "QUOTE_EXPIRED" | "PAYMENT_UNPAID";
 
 export interface AbandonedQuoteCouponSummary extends Record<string, unknown> {
@@ -64,29 +73,22 @@ export interface AbandonedQuoteCouponSummary extends Record<string, unknown> {
 }
 
 /**
- * P24 — the abandoned-quotation coupon job (n8n → POST
- * /api/automation/abandoned-quote-coupons). Does nothing unless Admin has
- * enabled it AND set type/value/afterHours/validDays (Admin → Coupons).
+ * Client doc 16 Nov (N9.1) + client decision 2 Dec — the direct coupon offer (automation →
+ * /api/automation/abandoned-quote-coupons): New Visa, OTB and Return Ticket customers who haven't paid yet. Does nothing
+ * unless Admin has enabled it AND set type/value/afterHours/validDays (Admin → Coupons).
  *
- * A lead qualifies when it is not CONVERTED/LOST/CLOSED, the customer hasn't
- * opted out of follow-ups, no payment on any of its bookings has succeeded,
- * no ABANDONED_QUOTATION coupon was ever generated for it (Coupon.leadId),
- * and either:
- *  - its latest sent (non-draft) quotation has expired and was created more
- *    than `afterHours` ago, or
- *  - its latest payment on a live booking is unpaid (PENDING/EXPIRED/FAILED)
- *    and was created more than `afterHours` ago.
- * It then gets one single-use coupon (usageLimit 1, scoped to that lead via
- * Coupon.leadId and to the lead's service via Coupon.serviceTypes —
- * resolveCouponForQuotation rejects it anywhere else), sent
- * via notifyCustomer as ABANDONED_QUOTE_COUPON.
+ * A lead qualifies when it is not CONVERTED/LOST/CLOSED, the customer hasn't opted out, nothing on it is paid, no coupon
+ * is applied or was ever generated for it (Coupon.leadId), and its latest online payment link is unpaid and older than
+ * `afterHours` (but not older than 7 days). It then gets one single-use coupon (usageLimit 1, only on this lead and its
+ * service), sent as ABANDONED_QUOTE_COUPON with the payment page link (the customer enters the code there), and the same
+ * coupon once more a few hours later, the same day only. A successful payment stops it at once.
  */
 export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCouponSummary> {
   const byReason: Record<AbandonReason, number> = { QUOTE_EXPIRED: 0, PAYMENT_UNPAID: 0 };
   const settings = await getAbandonedCouponSettings();
   if (!settings) return { enabled: false, checked: 0, couponsCreated: 0, skippedAlreadyIssued: 0, byReason };
-  // Client doc 16 Nov (N1 / N9.2) — Admin's on / off in Admin → Automation too.
-  if (!(await isAutomationEnabled("COUPON_UNPAID_QUOTATION"))) return { enabled: false, checked: 0, couponsCreated: 0, skippedAlreadyIssued: 0, byReason };
+  // Client doc 16 Nov (N1 / N9.1) — Admin's on / off in Admin → Automation too.
+  if (!(await isAutomationEnabled("COUPON_OFFER"))) return { enabled: false, checked: 0, couponsCreated: 0, skippedAlreadyIssued: 0, byReason };
 
   const { timezoneOffsetMinutes } = await getSystemConfig();
   const now = Date.now();
@@ -96,13 +98,12 @@ export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCoupon
     where: {
       status: { notIn: [...CLOSED_LEAD_STATUSES] },
       followUpOptOut: false,
-      // Client doc 16 Nov (N9.2) — Visa Change / Flight / Visa Extension, once the customer selected a quotation.
-      serviceType: { in: [...UNPAID_QUOTATION_SERVICES] },
-      quotations: { some: { isSelected: true } },
+      serviceType: { in: [...COUPON_SERVICES] },
+      quotations: { some: { isSelected: true, couponId: null } },
       AND: [
         { OR: [{ source: null }, { source: { not: ABANDONED_DRAFT_SOURCE } }] },
         {
-          bookings: { some: { status: { not: "CANCELLED" }, payments: { some: { createdAt: { lt: cutoff }, status: { in: [...UNPAID_PAYMENT_STATUSES] } } } } },
+          bookings: { some: { status: { not: "CANCELLED" }, payments: { some: { createdAt: { lt: cutoff, gte: new Date(now - MAX_AGE_MS) }, method: "GATEWAY", status: { in: [...UNPAID_PAYMENT_STATUSES] } } } } },
         },
       ],
       // Anything already paid is not abandoned.
@@ -133,7 +134,7 @@ export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCoupon
 
   for (const lead of candidates) {
     if (alreadyIssued.has(lead.id)) {
-      // N9.2 — sent twice, the same day only: the same coupon again a few hours later while it is still unpaid / unused.
+      // N9 — sent twice, the same day only: the same coupon again a few hours later while it is still unpaid / unused.
       const coupon = issuedCoupons.find((row) => row.leadId === lead.id);
       if (
         coupon &&
@@ -155,6 +156,8 @@ export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCoupon
             couponCode: coupon.code,
             couponValue: formatCouponValue(couponSettings),
             validUntil: coupon.validUntil ? formatLocalDate(coupon.validUntil, timezoneOffsetMinutes) : "",
+            serviceName: SERVICE_TYPE_LABELS[lead.serviceType],
+            paymentLink: paymentLinkOf(lead),
           },
           auditTarget: { entityType: "Lead", entityId: lead.id },
         });
@@ -170,9 +173,11 @@ export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCoupon
     const paymentAbandoned =
       latestPayment != null &&
       (UNPAID_PAYMENT_STATUSES as readonly string[]).includes(latestPayment.status) &&
-      latestPayment.createdAt < cutoff;
+      latestPayment.method === "GATEWAY" &&
+      latestPayment.createdAt < cutoff &&
+      latestPayment.createdAt.getTime() >= now - MAX_AGE_MS;
 
-    // N9.2 — the trigger is a selected quotation that isn't paid.
+    // The trigger is an unpaid payment link.
     const reason: "PAYMENT_UNPAID" | null = paymentAbandoned ? "PAYMENT_UNPAID" : null;
     if (!reason) continue;
 
@@ -198,7 +203,7 @@ export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCoupon
           active: true,
         },
       });
-      const note = `Abandoned-quotation coupon ${created.code} (${formatCouponValue(settings)}, valid until ${validUntil.toISOString()}) generated for lead ${reference} — selected quotation unpaid (via abandoned-quote-coupons automation)`;
+      const note = `Coupon offer ${created.code} (${formatCouponValue(settings)}, valid until ${validUntil.toISOString()}) generated for lead ${reference} — payment link unpaid (via abandoned-quote-coupons automation)`;
       await writeAudit(tx, { entityType: "Coupon", entityId: created.id, action: "CREATE", note });
       await writeAudit(tx, { entityType: "Lead", entityId: lead.id, action: "ABANDONED_COUPON_ISSUED", note });
       return created;
@@ -215,6 +220,8 @@ export async function runAbandonedQuoteCouponJob(): Promise<AbandonedQuoteCoupon
         couponCode: coupon.code,
         couponValue: formatCouponValue(settings),
         validUntil: formatLocalDate(validUntil, timezoneOffsetMinutes),
+        serviceName: SERVICE_TYPE_LABELS[lead.serviceType],
+        paymentLink: paymentLinkOf(lead),
       },
       auditTarget: { entityType: "Lead", entityId: lead.id },
     });

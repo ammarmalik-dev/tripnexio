@@ -91,9 +91,9 @@ export const AUTOMATIONS: AutomationDefinition[] = [
     defaultEnabled: true,
   },
   {
-    key: "COUPON_UNPAID_QUOTATION",
-    label: "Unpaid quotation coupon",
-    description: "Visa Change / Flight / Visa Extension: a coupon when a selected quotation isn't paid — sent twice, the same day only. Amount and validity in Admin → Coupons.",
+    key: "COUPON_OFFER",
+    label: "Coupon offer",
+    description: "New Visa / OTB / Return Ticket: a coupon when the payment link isn't paid — sent twice, the same day only, never after payment. Amount and validity in Admin → Coupons.",
     audience: "CUSTOMER",
     events: ["ABANDONED_QUOTE_COUPON"],
     defaultEnabled: true,

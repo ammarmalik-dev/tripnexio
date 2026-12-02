@@ -646,8 +646,8 @@ async function main() {
       // P24 — abandoned-quotation coupon automation (neutral, factual copy).
       id: "notification-template-abandoned-quote-coupon",
       event: NOTIFICATION_EVENTS.ABANDONED_QUOTE_COUPON,
-      subject: "A single-use coupon for your request {{leadReference}}",
-      body: "Hi {{customerName}},\n\nYour request {{leadReference}} hasn't been completed yet. If you'd still like to go ahead, you can use this single-use coupon on it:\n\nCoupon code: {{couponCode}}\nDiscount: {{couponValue}}\nValid until: {{validUntil}}\n\nThe coupon applies only to this request. Contact us if you'd like an updated quote.\n\n— TripNexio",
+      subject: "A coupon for your {{serviceName}} request {{leadReference}}",
+      body: "Hi {{customerName}},\n\nYour {{serviceName}} request {{leadReference}} is waiting for payment. Here is a coupon for it:\n\nCoupon code: {{couponCode}}\nDiscount: {{couponValue}}\nValid until: {{validUntil}}\n\nOpen your payment page, enter the code and the discount is applied before you pay: {{paymentLink}}\n\nThe coupon works once, on this request only.",
     },
   ];
   for (const template of emailTemplates) {
@@ -729,7 +729,7 @@ async function main() {
     {
       id: "notification-template-abandoned-quote-coupon-wa",
       event: NOTIFICATION_EVENTS.ABANDONED_QUOTE_COUPON,
-      body: "Hi {{customerName}}, your request {{leadReference}} isn't completed yet. If you'd still like to go ahead, coupon {{couponCode}} gives {{couponValue}} off this request, valid until {{validUntil}}. Single use, for this request only.",
+      body: "Hi {{customerName}}, your {{serviceName}} request {{leadReference}} is waiting for payment. Coupon {{couponCode}} gives you {{couponValue}} off, valid until {{validUntil}}. Enter it on your payment page before you pay: {{paymentLink}}",
     },
   ];
   for (const template of whatsappTemplates) {

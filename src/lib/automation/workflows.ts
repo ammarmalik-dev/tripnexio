@@ -88,7 +88,7 @@ export const AUTOMATION_WORKFLOWS: { key: string; label: string; intendedSchedul
   },
   {
     key: "abandoned-quote-coupons",
-    label: "Abandoned Quotation Coupons (Admin toggle)",
+    label: "Coupon Offers: unpaid New Visa / OTB / Return Ticket (Admin toggle)",
     intendedSchedule: "Every hour",
     endpoint: "/api/automation/abandoned-quote-coupons",
   },

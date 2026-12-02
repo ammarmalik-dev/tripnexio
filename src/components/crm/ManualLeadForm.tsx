@@ -14,6 +14,8 @@ import { DateField } from "@/components/forms/DateField";
 import { Button } from "@/components/ui/Button";
 import { MANUAL_LEAD_SOURCES, manualLeadSchema, type ManualLeadValues } from "@/lib/validation/manual-lead-schema";
 import { SERVICE_TYPE_LABELS } from "@/lib/crm/labels";
+import { isCouponService } from "@/lib/coupons/service-restriction";
+import { ManualLeadCoupon } from "./ManualLeadCoupon";
 import { PaymentLinkAction } from "./PaymentLinkAction";
 import { getJson, postJson, ApiError } from "@/lib/api/client";
 import { toast } from "@/components/ui/Toaster";
@@ -86,6 +88,7 @@ export function ManualLeadForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     watch,
     formState: { errors },
   } = methods;
@@ -109,7 +112,7 @@ export function ManualLeadForm() {
     adultCount: watch("adultCount"),
     childCount: watch("childCount"),
     infantCount: watch("infantCount"),
-    couponCode: watch("couponCode") || undefined,
+    couponCode: (isCouponService(serviceType ?? "") && watch("couponCode")) || undefined,
     extraCharges: watch("extraCharges"),
     destinationCountryCode,
     newVisaConfigId: watch("newVisaConfigId") || undefined,
@@ -520,12 +523,16 @@ export function ManualLeadForm() {
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <TextField
-          {...optionalField("couponCode")}
-          name="couponCode"
-          label="Coupon Code (optional)"
-          error={errors.couponCode?.message}
-        />
+        {/* Client doc 16 Nov (I11) — coupons only for New Visa, OTB and Return Ticket. */}
+        {isCouponService(serviceType) ? (
+          <ManualLeadCoupon
+            serviceType={serviceType}
+            field={
+              <TextField {...optionalField("couponCode")} name="couponCode" label="Coupon Code (optional)" error={errors.couponCode?.message} />
+            }
+            onCreated={(code) => setValue("couponCode", code, { shouldDirty: true, shouldValidate: true })}
+          />
+        ) : null}
         <TextField
           {...numberField("extraCharges")}
           type="number"

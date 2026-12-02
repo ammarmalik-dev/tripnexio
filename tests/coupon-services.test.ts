@@ -4,23 +4,26 @@ import { createCouponSchema } from "@/lib/validation/coupon-schema";
 import { isAboveApprovalLimit, loadApproverLimit, refundApprovalLimitError } from "@/lib/refunds/approval-limit";
 
 describe("coupon service restriction (Admin handover §17)", () => {
-  it("an unrestricted coupon is valid for every service", () => {
-    expect(couponServiceError([], "VISA_CHANGE")).toBeNull();
+  it("an unrestricted coupon is valid for New Visa, OTB and Return Ticket only (I11)", () => {
+    expect(couponServiceError([], "VISA_CHANGE")).toBe("Coupons can't be used for Visa Change.");
+    expect(couponServiceError([], "NEW_VISA")).toBeNull();
+    expect(couponServiceError([], "RETURN_TICKET")).toBeNull();
     expect(couponServiceError([], "OTB")).toBeNull();
   });
 
   it("a restricted coupon is valid only for its services", () => {
     expect(couponServiceError(["NEW_VISA", "OTB"], "OTB")).toBeNull();
-    expect(couponServiceError(["NEW_VISA", "OTB"], "VISA_CHANGE")).toBe("This code isn't valid for Visa Change.");
+    expect(couponServiceError(["NEW_VISA", "OTB"], "VISA_CHANGE")).toBe("Coupons can't be used for Visa Change.");
+    expect(couponServiceError(["NEW_VISA", "OTB"], "RETURN_TICKET")).toMatch(/^This code isn't valid for/);
   });
 
   it("labels the restriction for lists", () => {
-    expect(couponServicesLabel([])).toBe("All services");
+    expect(couponServicesLabel([])).toContain("New Visa, OTB");
     expect(couponServicesLabel(["NEW_VISA", "OTB"])).toBe("New Visa, OTB");
   });
 
-  it("does not offer Flight Special Fare in the pickers (coupons never apply there)", () => {
-    expect(COUPON_SERVICE_OPTIONS.map((option) => option.value)).not.toContain("FLIGHT_SPECIAL_FARE");
+  it("offers only New Visa, OTB and Return Ticket in the pickers", () => {
+    expect(COUPON_SERVICE_OPTIONS.map((option) => option.value)).toEqual(["NEW_VISA", "OTB", "RETURN_TICKET"]);
   });
 
   it("the coupon schema defaults to all services and de-duplicates", () => {
@@ -30,6 +33,7 @@ describe("coupon service restriction (Admin handover §17)", () => {
     const some = createCouponSchema.parse({ ...base, serviceTypes: ["OTB", "OTB", "NEW_VISA"] });
     expect(some.serviceTypes).toEqual(["OTB", "NEW_VISA"]);
     expect(createCouponSchema.safeParse({ ...base, serviceTypes: ["NOT_A_SERVICE"] }).success).toBe(false);
+    expect(createCouponSchema.safeParse({ ...base, serviceTypes: ["VISA_CHANGE"] }).success).toBe(false);
   });
 });
 

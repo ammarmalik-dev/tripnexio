@@ -347,8 +347,8 @@ export const NOTIFICATION_EVENT_CATALOG: {
     // /api/automation/abandoned-quote-coupons) when Admin has enabled it.
     // {{couponValue}} is already formatted ("10% (up to Rs. 500.00)" / "Rs. 500.00").
     event: NOTIFICATION_EVENTS.ABANDONED_QUOTE_COUPON,
-    label: "Abandoned quotation: single-use coupon",
-    variables: ["customerName", "leadReference", "couponCode", "couponValue", "validUntil"],
+    label: "Coupon offer (New Visa / OTB / Return Ticket, not paid yet)",
+    variables: ["customerName", "leadReference", "serviceName", "couponCode", "couponValue", "validUntil", "paymentLink"],
     wired: true,
     sampleVariables: {
       customerName: "Sample Customer",
@@ -356,6 +356,8 @@ export const NOTIFICATION_EVENT_CATALOG: {
       couponCode: "SAMPLEAQ7K2P",
       couponValue: "10% (up to Rs. 500.00)",
       validUntil: "7 Oct 2026",
+      serviceName: "New Visa",
+      paymentLink: "https://tripnexio.com/pay/sample",
     },
   },
   {

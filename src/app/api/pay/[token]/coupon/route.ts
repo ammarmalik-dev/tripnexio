@@ -6,6 +6,7 @@ import { writeAudit } from "@/lib/audit/log";
 import { loadCheckoutByToken } from "@/lib/checkout/load-checkout";
 import { rateLimitByIp } from "@/lib/auth/rate-limit";
 import { resolveCouponForQuotation } from "@/lib/coupons/apply";
+import { isCouponService } from "@/lib/coupons/service-restriction";
 import { gatewayForPayment } from "@/lib/payments/accounts";
 import { createPendingPayment } from "@/lib/payments/create-payment";
 import { PaymentGatewayConfigError } from "@/lib/payments/get-gateway";
@@ -16,9 +17,6 @@ interface RouteParams {
 }
 
 const schema = z.object({ code: z.string().trim().min(3, "Enter the coupon code").max(40) });
-
-/** Client doc 16 Nov (I11) — the services whose customers may apply a coupon at checkout. */
-const COUPON_CHECKOUT_SERVICES = new Set(["NEW_VISA", "OTB", "RETURN_TICKET"]);
 
 /**
  * Client doc 16 Nov (I11, "Website / External Customer Checkout") — the customer enters a coupon on the payment page
@@ -33,7 +31,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
   const checkout = await loadCheckoutByToken(token);
   if (!checkout) return jsonError(404, "We couldn't find that payment page.");
   const { view } = checkout;
-  if (!COUPON_CHECKOUT_SERVICES.has(checkout.booking.lead.serviceType)) return jsonError(409, "Coupons can't be used for this service.");
+  if (!isCouponService(checkout.booking.lead.serviceType)) return jsonError(409, "Coupons can't be used for this service.");
   if (view.payment?.status !== "PENDING") return jsonError(409, "This booking has no payment waiting.");
   if (view.quotationExpired) return jsonError(409, view.notPayableReason ?? "This booking can't be paid any more.");
 

@@ -1,7 +1,6 @@
 import { db } from "../db";
 import { getEmployeeCouponCap } from "../settings/coupon-config";
-import { isFlightQuote } from "../quotations/pricing";
-import { couponServiceError } from "./service-restriction";
+import { couponServiceError, isCouponService } from "./service-restriction";
 import type { CouponType, ServiceType } from "../../generated/prisma/enums";
 
 export interface AppliedCoupon {
@@ -24,11 +23,8 @@ export function computeCouponDiscount(coupon: { type: CouponType; value: number;
 export { couponServiceError, couponServicesLabel } from "./service-restriction";
 
 /**
- * CRM.md §10's pricing formula ("...− Coupon + Gateway Charge = Customer
- * Payable") only applies to Visa/Visa Change/Visa Extension/OTB — Flight
- * Special Fare gets its own formula in the same section with no coupon
- * term at all, so a coupon code is rejected outright for a flight quote
- * rather than silently ignored.
+ * Coupons exist only for New Visa, OTB and Return Ticket (client decision 2 Dec, I11 — COUPON_SERVICES); a code on any
+ * other service is rejected outright rather than silently ignored.
  *
  * Validates "active, within date range, under usage limit" per the
  * roadmap prompt's own explicit list, then computes the discount amount —
@@ -46,9 +42,7 @@ export async function resolveCouponForQuotation(
   /** P24 — the lead the quotation belongs to; a lead-scoped coupon (Coupon.leadId set, e.g. an abandoned-quotation coupon) only redeems on that lead. */
   leadId: string
 ): Promise<{ ok: true; coupon: AppliedCoupon } | { ok: false; error: string }> {
-  if (isFlightQuote(serviceType)) {
-    return { ok: false, error: "Coupons don't apply to Flight Special Fare quotes." };
-  }
+  if (!isCouponService(serviceType)) return { ok: false, error: couponServiceError([], serviceType) ?? "Coupons can't be used for this service." };
 
   const normalizedCode = code.trim().toUpperCase();
   const coupon = await db.coupon.findUnique({ where: { code: normalizedCode } });

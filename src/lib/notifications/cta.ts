@@ -19,6 +19,7 @@ export const EVENT_CTA: Record<string, { variable: string; label: string }> = {
   VISA_EXTENSION_UPSELL: { variable: "applyLink", label: "Apply for Visa Extension" },
   NEW_VISA_UPSELL: { variable: "applyLink", label: "Apply for Visa" },
   FLIGHT_UPSELL: { variable: "applyLink", label: "Book a Flight" },
+  ABANDONED_QUOTE_COUPON: { variable: "paymentLink", label: "Use Coupon & Pay" },
   PAYMENT_REMINDER: { variable: "paymentLink", label: "Pay Now" },
   QUOTE_REMINDER: { variable: "reviewLink", label: "View & Pay" },
 };

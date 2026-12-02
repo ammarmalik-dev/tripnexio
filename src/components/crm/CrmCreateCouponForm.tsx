@@ -28,7 +28,7 @@ function buildSchema(cap: number) {
     leadReference: z.string().trim().max(40),
     amount: z.number({ error: "Enter the discount" }).int("Use a whole rupee amount").min(1, "Enter the discount").max(cap, `Max ₹${cap}`),
     validDays: z.number({ error: "Enter the days" }).int().min(1, "At least 1 day").max(30, "At most 30 days"),
-    /** Admin handover §17 — none ticked = every service; with a lead reference the server limits it to that lead's service. */
+    /** Admin handover §17 — none ticked = all three coupon services; with a lead reference the server limits it to that lead's service. */
     serviceTypes: z.array(z.enum(couponServiceValues)),
   });
 }
@@ -67,7 +67,7 @@ export function CrmCreateCouponForm({ cap }: { cap: number }) {
           Create a coupon
         </h2>
         <p className="text-xs text-ink-tertiary">
-          Up to ₹{cap.toLocaleString("en-IN")} off, single use. Leave the lead reference blank for any request, or enter one to limit it to that lead. No Admin approval needed. Apply the code on the quotation or payment link.
+          Up to ₹{cap.toLocaleString("en-IN")} off, single use. Leave the lead reference blank for any request, or enter one to limit it to that lead. No Admin approval needed. Apply the code on the payment link, or the customer enters it on the payment page.
         </p>
       </div>
       <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
@@ -84,7 +84,7 @@ export function CrmCreateCouponForm({ cap }: { cap: number }) {
         </Button>
         <fieldset className="sm:col-span-4">
           <legend className="text-sm font-medium text-ink-heading">Valid for services</legend>
-          <p className="mt-0.5 text-xs text-ink-tertiary">None ticked = every service. With a lead reference, the code works for that lead&apos;s service only.</p>
+          <p className="mt-0.5 text-xs text-ink-tertiary">Coupons are for New Visa, OTB and Return Ticket. None ticked = all three. With a lead reference, the code works for that lead&apos;s service only.</p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
             {COUPON_SERVICE_OPTIONS.map((option) => (
               <label key={option.value} className="flex items-center gap-2 text-sm text-ink-secondary">

@@ -1,3 +1,4 @@
+import { isCouponService } from "@/lib/coupons/service-restriction";
 import { db } from "@/lib/db";
 import { manualOtbTripError } from "@/lib/otb/manual-trip-check";
 import { createLeadDocumentSlots } from "@/lib/documents/lead-document-slots";
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
         vendorCost: resolvedPrice.vendorCost,
         invoiceLines: resolvedPrice.invoiceLines,
         extraCharges: data.extraCharges,
-        couponCode: data.couponCode,
+        couponCode: isCouponService(data.serviceType) ? data.couponCode : undefined,
         skipAutoPayment: true,
       });
       bookingId = checkout?.bookingId;

@@ -2,6 +2,7 @@ import type { PaxType } from "../../generated/prisma/enums";
 import { db } from "../db";
 import { priceLeadForDirectPayment, type DirectPaymentPrice } from "../checkout/lead-direct-payment";
 import { resolveCouponForQuotation } from "../coupons/apply";
+import { isCouponService } from "../coupons/service-restriction";
 import { serviceInvoiceFee } from "../invoices/service-fee";
 import { productLabel } from "../new-visa/products";
 import type { ManualLeadValues } from "../validation/manual-lead-schema";
@@ -99,7 +100,7 @@ export async function previewManualLeadPrice(data: ManualLeadValues, details: Re
   const gross = round2(price.totalPrice + extraCharges);
   let couponDiscount = 0;
   let couponError: string | null = null;
-  if (data.couponCode) {
+  if (data.couponCode && isCouponService(data.serviceType)) {
     const coupon = await resolveCouponForQuotation(data.couponCode, data.serviceType, gross, ""); // a new lead: no lead-scoped coupon applies
     if (coupon.ok) couponDiscount = coupon.coupon.discountAmount;
     else couponError = coupon.error;
