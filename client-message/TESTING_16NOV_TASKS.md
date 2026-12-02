@@ -6,17 +6,17 @@ The doc ends with the **final status lists** for Visa / Visa Change / Visa Exten
 Status 16 Nov: unit 1 (broken bugs) deployed 16 Nov (commit 71440b0, backup pre-deploy-20261116T154612, migration 20261116120000 applied) — F3, K11, J13, M3, H10 ticked; I3 partly (see note); M1 confirmed: all 136 active WhatsApp templates lack a Meta template name (90 website messages skipped in 30 days) — client must get templates approved and enter the names in Admin; A9 moved to the Special Fare unit. Questions for the client are in §Q — don't build those items until answered.
 
 ## Q. Questions for the client (conflicts / unclear in the doc)
-- [ ] Q1 (unit 2a followed the doc's own status list: internal "Quotation Accepted"; confirm if "Quotation Selected" / "Package Selected" wording is still wanted anywhere) "Quotation Approved" is renamed to **Quotation Selected** in one place and **Package Selected** in another (Visa Change?), while the status list uses **Quotation Accepted**. Which label where?
-- [ ] Q2 Quotation statuses: "Sent, Selected, Unpaid, Expired" vs "Selected, Accepted, Expired". Final list?
-- [ ] Q3 Return Ticket On Hold message says "issue 12 hours before departure"; the 25 Oct rule was "day before travel". Is it now 12 h?
-- [ ] Q4 Return Ticket pricing "Within 20 Days / After 20 Days": 20 days counted from what (travel date → return date)?
-- [ ] Q5 Cancellation quotation: is the service charge per passenger or per booking? GST only on the service charge?
-- [ ] Q6 OTB "Additional Documents Received / Submitted" are marked "To Configure" — what triggers them?
-- [ ] Q7 Coupon accounting: "expense category in P&L considered as sale amount which is paid" — record the discount as an expense with gross sale, or net sale?
-- [ ] Q8 Gateway fee by payment method (Card/UPI/Net Banking): Razorpay payment links don't let us pick the method upfront — fee is known only after payment. OK to apply it from the webhook's method?
+- [x] Q1 (unit 2a followed the doc's own status list: internal "Quotation Accepted"; confirm if "Quotation Selected" / "Package Selected" wording is still wanted anywhere) "Quotation Approved" is renamed to **Quotation Selected** in one place and **Package Selected** in another (Visa Change?), while the status list uses **Quotation Accepted**. Which label where? — client 2 Dec: internal statuses Sent / Selected / Unpaid / Expired; customer label Quotation Accepted (work: R1)
+- [x] Q2 Quotation statuses: "Sent, Selected, Unpaid, Expired" vs "Selected, Accepted, Expired". Final list? — client 2 Dec: Sent, Selected, Unpaid, Expired (work: R1)
+- [x] Q3 Return Ticket On Hold message says "issue 12 hours before departure"; the 25 Oct rule was "day before travel". Is it now 12 h? — client 2 Dec: issue within 24 hours before travel, earlier bookings stay On Hold (done: B1)
+- [x] Q4 Return Ticket pricing "Within 20 Days / After 20 Days": 20 days counted from what (travel date → return date)? — client 2 Dec: within / after 20 days by the return date; implemented as days from the travel date to the return date, day 20 = within (to be confirmed with the client)
+- [x] Q5 Cancellation quotation: is the service charge per passenger or per booking? GST only on the service charge? — client 2 Dec: airline charges + TripNexio service charge, both per passenger; GST only on our service charge (work: R2)
+- [x] Q6 OTB "Additional Documents Received / Submitted" are marked "To Configure" — what triggers them? — client 2 Dec: notify only for Required or Rejected; nothing for Received, Validated or Submitted, every service (work: R3)
+- [x] Q7 Coupon accounting: "expense category in P&L considered as sale amount which is paid" — record the discount as an expense with gross sale, or net sale? — client 2 Dec: P&L shows Gross Sale, Coupon Discount and Net Sale separately (work: I11)
+- [x] Q8 Gateway fee by payment method (Card/UPI/Net Banking): Razorpay payment links don't let us pick the method upfront — fee is known only after payment. OK to apply it from the webhook's method? — client 2 Dec: same payment process; after payment read the actual method and calculate its configured fee (work: I9)
 - [x] Q9 Removing Admin → Data Export: confirm every export it offered exists on the individual pages first. — answered by the doc itself (16 Nov §691: data export removed from admin as all filters are on the individual pages); done in K7
 - [x] Q10 Bookings 11026FL112 / FL113 log review: production data — OK to read prod audit logs? — read-only review done (see H13)
-- [ ] Q11 I11 says coupons only for New Visa / OTB / Return Ticket, but N9.2 sends unpaid-quotation coupons for Visa Change / Flight / Visa Extension. Which is right? (Today each coupon has its own service list in Admin.)
+- [x] Q11 I11 says coupons only for New Visa / OTB / Return Ticket, but N9.2 sends unpaid-quotation coupons for Visa Change / Flight / Visa Extension. Which is right? (Today each coupon has its own service list in Admin.) — client 2 Dec: coupons only for New Visa, OTB and Return Ticket (work: I11, N9)
 
 ## A. Special Fare (flight)
 - [x] A1 Manual lead: origin city, destination city, return date (round trip) — unit 9: Manual Lead → Flight Special Fare asks Departure and Arrival (Airport master search, as on the website) and an optional Return Date for a round trip (on or after the travel date); stored as origin / destination / returnDate like a website request, so CRM lists, the quote builder (round trip) and messages show it. Tested via API + browser
@@ -36,8 +36,8 @@ Status 16 Nov: unit 1 (broken bugs) deployed 16 Nov (commit 71440b0, backup pre-
 - [x] A15 Travel date auto-updated when the customer accepts a flight option — unit 8: selecting a Special Fare option (customer or staff) sets the lead travel date from the outbound flight and the return date from the return sector (business timezone), audited TRAVEL_DATE_UPDATED
 
 ## B. Return Ticket
-- [ ] B1 Travel > 24 h away → task + On Hold + automatic customer message (wording per doc; see Q3)
-- [ ] B2 Pricing: Within 20 Days / After 20 Days categories, vendor rates for each, calendar split, auto price (see Q4)
+- [x] B1 Travel > 24 h away → task + On Hold + automatic customer message (wording per doc; see Q3) — unit B1: the hold + staff task existed (held until the day before travel); the customer now gets one automatic On Hold message ("issued within 24 hours before departure", Admin template + Automation switch). Email works; WhatsApp waits for the Meta template. Deployed 2 Dec
+- [x] B2 Pricing: Within 20 Days / After 20 Days categories, vendor rates for each, calendar split, auto price (see Q4) — unit B2: each destination has a within-20-days and an after-20-days rate (blank = same), vendor rates too; website, OTB add-on, Manual Lead, WhatsApp bot, payment link and vendor cost pick it from the dates. Admin must enter the after-20-days rates. Deployed 2 Dec
 - [x] B3 Country not repeated in Service Details — unit 6: Return Ticket service details no longer repeat the country (it has its own column)
 - [x] B4 From OTB: don't ask return ticket again at upload; destination auto-selected with price — unit 6: the WhatsApp bot uses the OTB country for the added Return Ticket (not asked again). Website upload step still open — unit B4: website OTB with Return Ticket - the return destination is the OTB country (no dropdown, price shown; the server always uses the OTB country), and the return ticket is not asked at the upload step when it was booked in the same order. Tested via API + DB, deployed 25 Nov
 
@@ -193,3 +193,8 @@ Status 16 Nov: unit 1 (broken bugs) deployed 16 Nov (commit 71440b0, backup pre-
 - [x] S3 Flight: pre-issuance cancellation uses shared Cancelled / Partially Cancelled; post-issuance ends at Ticket Cancelled; Cancelled by Airline / Rescheduled by Airline — unit 2a: statuses + templates exist (Cancelled by Airline / Rescheduled by Airline new); the post-issuance cancellation / reschedule FLOWS come with the Special Fare unit (A12, A14) — unit 17: post-issuance cancellation ends at Ticket Cancelled; Cancelled by Airline / Rescheduled by Airline flows built (A12–A14); pre-issuance uses the shared Cancelled / Partially Cancelled refund flow
 - [x] S4 Refund rules: gateway Refund ID in notification; bank transfer needs transaction no. before approval; remark required — unit 2a: Partially Cancelled / Cancelled messages now carry Refund ID + amount; bank-transfer transaction no. + remark come with unit 3 (H) — bank-transfer refund approval requires transaction no. + date; every refund status change requires a remark (reason); Refund ID + amount in the cancellation messages
 - [x] S5 "To Confirm / To Configure" rows: no automation until confirmed (Q6) — respected: no automation was added for the To Confirm / To Configure rows
+
+## R. Work from the client's decisions of 2 Dec
+- [ ] R1 Quotation statuses: internal Sent / Selected / Unpaid / Expired, customer label Quotation Accepted — check every screen, filter and template
+- [ ] R2 Ticket cancellation quotation: airline charges and service charge both per passenger, GST only on the service charge
+- [ ] R3 Document notifications only for Required or Rejected (no Received / Validated / Submitted message), every service
