@@ -363,6 +363,7 @@ Team TripNexio","{{1}} = booking_id, {{2}} = refund_id, {{3}} = currency, {{4}} 
 General / system,ABANDONED_QUOTE_COUPON,abandoned_quote_coupon_wa,MARKETING,en,"Hi {{1}}, your {{2}} request {{3}} is waiting for payment. Coupon {{4}} gives you {{5}} off, valid until {{6}}. Enter it on your payment page before you pay: {{7}}
 
 Team TripNexio","{{1}} = customerName, {{2}} = serviceName, {{3}} = leadReference, {{4}} = couponCode, {{5}} = couponValue, {{6}} = validUntil, {{7}} = paymentLink","{{1}} = Sample Customer, {{2}} = New Visa, {{3}} = 10626VI001, {{4}} = SAMPLEAQ7K2P, {{5}} = 10% (up to Rs. 500.00), {{6}} = 7 Oct 2026, {{7}} = https://tripnexio.com/pay/sample",No button,New
+General / system,COMPLAINT_RECEIVED,complaint_received_wa,UTILITY,en,"Hi {{1}}, we are sorry for the trouble. Your complaint ""{{2}}"" has been registered with reference {{3}} and passed to our escalation team, who will contact you as soon as possible.","{{1}} = customerName, {{2}} = subject, {{3}} = enquiryReference","{{1}} = Sample Customer, {{2}} = Delay in my application, {{3}} = CMP-SAMPLE",No button,New
 General / system,DOCUMENTS_REQUIRED,documents_required_wa,UTILITY,en,"Hi {{1}}, we need {{2}} to proceed with {{3}}. Please share it at your earliest convenience.","{{1}} = customerName, {{2}} = documentName, {{3}} = leadReference","{{1}} = Sample Customer, {{2}} = Bank statement, {{3}} = 10626VI001","URL button ""Upload Documents"" → https://tripnexio.com/{{1}}",New
 General / system,DOCUMENT_APPROVED,document_approved_wa,UTILITY,en,"Hi {{1}}, your {{2}} for {{3}} has been verified. 👍","{{1}} = customerName, {{2}} = documentName, {{3}} = leadReference","{{1}} = Sample Customer, {{2}} = PASSPORT, {{3}} = 10626VI001",No button,New
 General / system,DOCUMENT_REMINDER,document_reminder_wa,UTILITY,en,"Hi {{1}}, a reminder: we are still waiting for these documents for your {{2}} booking {{3}}:
@@ -370,6 +371,7 @@ General / system,DOCUMENT_REMINDER,document_reminder_wa,UTILITY,en,"Hi {{1}}, a 
 Please upload them here: {{5}}
 
 Team TripNexio","{{1}} = customerName, {{2}} = serviceName, {{3}} = bookingId, {{4}} = documentName, {{5}} = uploadLink","{{1}} = Sample Customer, {{2}} = New Visa, {{3}} = 10626VI001, {{4}} = Passport copy, Photograph, {{5}} = https://tripnexio.com/pay/sample-token#documents",No button,New
+General / system,ENQUIRY_RECEIVED,enquiry_received_wa,UTILITY,en,"Hi {{1}}, thank you for contacting TripNexio. We have received your message ""{{2}}"". Your reference is {{3}}. Our team will get back to you shortly.","{{1}} = customerName, {{2}} = subject, {{3}} = enquiryReference","{{1}} = Sample Customer, {{2}} = Question about visa documents, {{3}} = ENQ-SAMPLE",No button,New
 General / system,ENQUIRY_RESOLVED,enquiry_resolved_wa,UTILITY,en,"Hi {{1}}, your enquiry {{2}} ({{3}}) has been {{4}}.
 Remark: {{5}}
 

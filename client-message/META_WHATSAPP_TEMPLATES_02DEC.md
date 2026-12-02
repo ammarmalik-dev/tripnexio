@@ -1,6 +1,6 @@
 # WhatsApp templates to submit to Meta (2 Dec 2026)
 
-121 templates: 28 new, 33 changed, 60 same as the October list. This replaces the 20 October list. Spreadsheet: `META_WHATSAPP_TEMPLATES_02DEC.csv`.
+123 templates: 30 new, 33 changed, 60 same as the October list. This replaces the 20 October list. Spreadsheet: `META_WHATSAPP_TEMPLATES_02DEC.csv`.
 
 Submit each in Meta Business Manager → WhatsApp Manager → Message templates with the exact name, body and button below. After approval open Admin → Notification Templates → that event (WhatsApp) and enter the name in "Meta template name", language `en`.
 
@@ -1290,6 +1290,16 @@ Hi {{1}}, your {{2}} request {{3}} is waiting for payment. Coupon {{4}} gives yo
 Team TripNexio
 ```
 
+### `complaint_received_wa`
+- Event: `COMPLAINT_RECEIVED` · Category: Utility · New
+- Variables: {{1}} = customerName, {{2}} = subject, {{3}} = enquiryReference
+- Sample values: {{1}} = Sample Customer, {{2}} = Delay in my application, {{3}} = CMP-SAMPLE
+- Button: No button
+
+```
+Hi {{1}}, we are sorry for the trouble. Your complaint "{{2}}" has been registered with reference {{3}} and passed to our escalation team, who will contact you as soon as possible.
+```
+
 ### `documents_required_wa`
 - Event: `DOCUMENTS_REQUIRED` · Category: Utility · New
 - Variables: {{1}} = customerName, {{2}} = documentName, {{3}} = leadReference
@@ -1322,6 +1332,16 @@ Hi {{1}}, a reminder: we are still waiting for these documents for your {{2}} bo
 Please upload them here: {{5}}
 
 Team TripNexio
+```
+
+### `enquiry_received_wa`
+- Event: `ENQUIRY_RECEIVED` · Category: Utility · New
+- Variables: {{1}} = customerName, {{2}} = subject, {{3}} = enquiryReference
+- Sample values: {{1}} = Sample Customer, {{2}} = Question about visa documents, {{3}} = ENQ-SAMPLE
+- Button: No button
+
+```
+Hi {{1}}, thank you for contacting TripNexio. We have received your message "{{2}}". Your reference is {{3}}. Our team will get back to you shortly.
 ```
 
 ### `enquiry_resolved_wa`
