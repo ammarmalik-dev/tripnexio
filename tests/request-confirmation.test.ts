@@ -36,17 +36,19 @@ describe("one request-received confirmation everywhere (client 2026-10-28)", () 
     }
   });
 
-  it("each service's 'New' email says exactly what its WhatsApp message says (migration 20261028100000)", () => {
+  it("each service's 'New' WhatsApp message says everything its email says (it adds the service / country lines the email shows in its card, client 3 Dec)", () => {
     const sql = readFileSync("prisma/migrations/20261028100000_request_received_email_matches_whatsapp/migration.sql", "utf8");
     for (const list of STATUS_CATALOG.filter((entry) => entry.scope === "LEAD")) {
       const event = list.statuses[0].notify!;
       const email = rows.find((row) => row.event === event && row.channel === "EMAIL")!;
       const whatsapp = rows.find((row) => row.event === event && row.channel === "WHATSAPP")!;
-      expect(email.body, event).toBe(whatsapp.body);
+      for (const line of email.body.replace("New Visa {{country_name}} request", "New Visa request").split(/\r?\n/).filter((text) => text.trim())) {
+        expect(whatsapp.body, event).toContain(line);
+      }
     }
-    // The migration only rewrites a row that still holds the original copy, and writes the catalog's body.
+    // The migration only rewrites a row that still holds the original copy, and writes the catalog's email body.
     for (const match of sql.matchAll(/\$tn_new\$([\s\S]*?)\$tn_new\$[\s\S]*?"event" = '(\w+)' AND "channel" = 'EMAIL' AND "body" = \$tn_old\$/g)) {
-      expect(match[1], match[2]).toBe(rows.find((row) => row.event === match[2] && row.channel === "WHATSAPP")!.body);
+      expect(match[1], match[2]).toBe(rows.find((row) => row.event === match[2] && row.channel === "EMAIL")!.body);
     }
     expect([...sql.matchAll(/\$tn_old\$/g)].length).toBe(10);
   });

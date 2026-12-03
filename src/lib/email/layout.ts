@@ -39,6 +39,8 @@ export interface EmailLayoutInput {
   /** The template body, already rendered and escaped. */
   bodyHtml: string;
   hero?: EmailHero | null;
+  /** A reminder's Stop Reminders page: a small button under the automated-email note. */
+  stopRemindersUrl?: string | null;
   /** Plain text (escaped here) — an Admin-set "Email footer" note; blank = none (the automated-email strip is always shown). */
   footerText: string;
   siteUrl: string;
@@ -218,6 +220,11 @@ export function renderEmailLayout(input: EmailLayoutInput): string {
       : ""
   }
   <tr><td align="center" style="${FONT}padding:14px 12px 0;font-size:12px;line-height:1.4;color:${MUTED}">This is an automated email. Please do not reply to this message.</td></tr>
+  ${
+    input.stopRemindersUrl && isHttpUrl(input.stopRemindersUrl)
+      ? `<tr><td align="center" style="padding:10px 12px 0"><a href="${esc(input.stopRemindersUrl)}" style="${FONT}display:inline-block;padding:5px 14px;border:1px solid ${BORDER};border-radius:8px;font-size:12px;line-height:1.4;color:${MUTED};text-decoration:none">Stop reminders</a></td></tr>`
+      : ""
+  }
   ${footer ? `<tr><td align="center" style="${FONT}padding:8px 16px 0;font-size:12px;line-height:1.5;color:${MUTED}">${footer}</td></tr>` : ""}
   <tr><td style="padding:0 0 16px"></td></tr>
 </table>

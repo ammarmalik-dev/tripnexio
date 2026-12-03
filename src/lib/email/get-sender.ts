@@ -46,6 +46,7 @@ class BrandedEmailSender implements EmailSender {
     const html = renderEmailLayout({
       bodyHtml: input.html,
       hero: input.hero,
+      stopRemindersUrl: input.stopRemindersUrl,
       footerText: footer,
       siteUrl: siteConfig.url,
       companyName: contact.name,

@@ -1,6 +1,7 @@
 import { sendNotificationEmail } from "./send-notification-email";
 import { sendNotificationWhatsApp } from "./send-notification-whatsapp";
 import { sendNotificationSms } from "./send-notification-sms";
+import { withCommonVariables } from "./common-variables";
 import type { EmailAttachment } from "../email/sender";
 
 export interface NotifyCustomerInput {
@@ -32,11 +33,12 @@ export interface NotifyCustomerInput {
  * blocks or is blocked by another).
  */
 export async function notifyCustomer(input: NotifyCustomerInput): Promise<void> {
+  const variables = await withCommonVariables(input.event, input.auditTarget, input.variables);
   await Promise.all([
     sendNotificationEmail({
       event: input.event,
       to: input.emailTo,
-      variables: input.variables,
+      variables,
       auditTarget: input.auditTarget,
       attachments: input.emailAttachments,
     }),
@@ -45,13 +47,13 @@ export async function notifyCustomer(input: NotifyCustomerInput): Promise<void> 
       : sendNotificationWhatsApp({
           event: input.event,
           to: input.whatsappTo,
-          variables: input.variables,
+          variables,
           auditTarget: input.auditTarget,
         }),
     sendNotificationSms({
       event: input.event,
       to: input.smsTo,
-      variables: input.variables,
+      variables,
       auditTarget: input.auditTarget,
     }),
   ]);

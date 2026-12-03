@@ -19,6 +19,7 @@ import type { NotificationChannel } from "../../generated/prisma/enums";
 import { NOTIFICATION_EVENT_CATALOG } from "@/lib/notifications/events";
 import { TEMPLATE_GROUP_OPTIONS, isRetiredNotificationEvent, templateGroupFor, type TemplateGroup } from "@/lib/notifications/template-groups";
 import { TEMPLATE_KIND_OPTIONS, templateKindFor, templateStageFor, type TemplateKind } from "@/lib/notifications/template-kinds";
+import { MetaApprovalPanel } from "./MetaApprovalPanel";
 import { AutomationSettingsPanel } from "./AutomationSettingsPanel";
 
 interface TemplateData {
@@ -76,6 +77,14 @@ const CTA_LINK_OPTIONS = [
   { value: "secure_package_link", label: "Download package" },
   { value: "new_quote_link", label: "Request a new quotation" },
   { value: "support_link", label: "Contact support" },
+  { value: "track_status_url", label: "Track status" },
+  { value: "secure_refund_link", label: "Track refund / cancellation" },
+  // The general messages' own links.
+  { value: "paymentLink", label: "Payment (general messages)" },
+  { value: "reviewLink", label: "Quotation (general messages)" },
+  { value: "uploadLink", label: "Upload documents (general messages)" },
+  { value: "downloadLink", label: "Download document (general messages)" },
+  { value: "applyLink", label: "Apply page of the offered service" },
 ];
 
 function toFormState(template: TemplateData): FormState {
@@ -186,6 +195,7 @@ function TemplateFields({
             onChange={(event) => onChange({ ...form, ctaLink: event.target.value })}
             className={cn(fieldControlClass, fieldBorderClass(!!errors.ctaLink))}
           >
+            {form.ctaLink && !CTA_LINK_OPTIONS.some((option) => option.value === form.ctaLink) ? <option value={form.ctaLink}>{form.ctaLink}</option> : null}
             {CTA_LINK_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -210,7 +220,7 @@ function TemplateFields({
             label="Meta Template Name"
             name="metaTemplateName"
             placeholder="e.g. lead_received_v1"
-            hint="Fill in only once Meta has approved this exact copy — see docs/deployment/WHATSAPP_SETUP.md."
+            hint="Filled in by itself once Meta approves the text (WhatsApp approval by Meta, above)."
             value={form.metaTemplateName}
             onChange={(event) => onChange({ ...form, metaTemplateName: event.target.value })}
             error={errors.metaTemplateName?.[0]}
@@ -254,12 +264,12 @@ function MetaTemplateGuide() {
     <details className="rounded-xl border border-hairline bg-surface-1 px-5 py-4 text-sm text-ink-secondary">
       <summary className="cursor-pointer font-semibold text-ink-heading">How to edit a WhatsApp (Meta-approved) template</summary>
       <ol className="mt-3 list-decimal space-y-1.5 pl-5">
-        <li>Inside the 24-hour chat window the WhatsApp text below is sent as written — edit and save it here.</li>
-        <li>Outside the window WhatsApp sends only a Meta-approved template. Open Meta Business Manager → WhatsApp Manager → Message templates.</li>
-        <li>Create (or edit) the template with the same wording, using numbered placeholders {"{{1}}, {{2}}"}… in the order the variables first appear in this text.</li>
-        <li>An approved template can be edited at most once a day (10 times a month) and goes back to review; a rename means a new template.</li>
-        <li>Once Meta shows it Approved, copy its exact name and language (e.g. en) into &quot;Meta template name / language&quot; on this template and save.</li>
-        <li>Use &quot;Send test&quot; to check it. Until a Meta name is set, messages outside the 24-hour window are skipped (shown in the audit trail).</li>
+        <li>Edit the WhatsApp text or button below and save. Use each {"{{placeholder}}"} once, and don&apos;t start or end the text with one.</li>
+        <li>Under &quot;WhatsApp approval by Meta&quot; press &quot;Send to Meta&quot;. Nothing has to be created in Meta Business Manager.</li>
+        <li>Meta usually decides within minutes to 24 hours. &quot;Check status&quot; reads its answer; an approved text is used from then on.</li>
+        <li>While a new text waits, the last approved text keeps going out. Customers who wrote to us in the last 24 hours get the saved text at once.</li>
+        <li>A rejected text shows Meta&apos;s reason: change the wording, save and send it again.</li>
+        <li>Email templates are edited on this same page and need no approval: a saved change is used from the next email.</li>
       </ol>
     </details>
   );
@@ -283,8 +293,8 @@ function TemplateCard({ template, onSaved, usage = EMPTY_USAGE }: { template: Te
       await postJson(`/api/admin/notification-templates/${template.id}/test-send`, { to: testTarget.trim() });
       toast.success(
         isWhatsApp
-          ? `Test WhatsApp message sent to ${testTarget.trim()}. Check the server console if the Cloud API isn't configured yet.`
-          : `Test email sent to ${testTarget.trim()}. Check the server console if Resend isn't configured yet.`
+          ? `Test WhatsApp message sent to ${testTarget.trim()}.`
+          : `Test email sent to ${testTarget.trim()}.`
       );
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "Couldn't send a test. Please try again.");
@@ -380,14 +390,14 @@ function TemplateCard({ template, onSaved, usage = EMPTY_USAGE }: { template: Te
           variant="ghost"
           onClick={() => void handleSendTest()}
           isLoading={sendingTest}
-          disabled={dirty || !testTarget.trim() || !template.active || whatsappNotApproved}
+          disabled={dirty || !testTarget.trim() || !template.active}
         >
           Send Test
         </Button>
         {dirty ? (
           <span className="text-xs text-ink-tertiary">Save your changes first — this tests the saved template.</span>
         ) : whatsappNotApproved ? (
-          <span className="text-xs text-ink-tertiary">Set the Meta Template Name above before testing — Meta rejects unapproved templates.</span>
+          <span className="text-xs text-ink-tertiary">Not approved by Meta yet: a test reaches only a number that wrote to our WhatsApp in the last 24 hours.</span>
         ) : null}
       </div>
     </div>
@@ -656,10 +666,17 @@ export function NotificationTemplatesManager() {
         <summary className="cursor-pointer text-sm font-semibold text-ink-heading">Reminders, follow-ups &amp; upsells — what is on and when it runs</summary>
         <p className="mb-3 mt-2 text-xs text-ink-tertiary">
           Switch each automation and its Email / WhatsApp messages on or off; filter Type → Reminders / Upsell below to edit their wording. Every reminder
-          carries its action button and a Stop Reminders link.
+          carries its action button; an email has a small Stop reminders button and on WhatsApp the customer replies STOP.
         </p>
         <AutomationSettingsPanel />
       </details>
+      <MetaApprovalPanel
+        refreshKey={templates}
+        onFind={(event) => {
+          clearFilters();
+          setSearch(event);
+        }}
+      />
       <MetaTemplateGuide />
 
       <TemplateCoverage

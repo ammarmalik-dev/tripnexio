@@ -84,7 +84,7 @@ export async function sendNotificationEmail(input: SendNotificationEmailInput): 
     const cta = ctaFor(event, variables, template);
     const CTA_MARKER = "@@TN_CTA@@";
     // Client doc 2026-10-20 — a line with nothing filled in is left out, never sent as "Reason: ".
-    let bodyText = dropEmptyPlaceholderLines(withRequiredLines(template.body, variables), variables);
+    let bodyText = dropEmptyPlaceholderLines(withRequiredLines(template.body, { ...variables, unsubscribeLink: "" }), variables);
     if (cta) {
       const placeholder = new RegExp(`\\{\\{\\s*${cta.variable}\\s*\\}\\}`, "g");
       bodyText = placeholder.test(bodyText) ? bodyText.replace(placeholder, CTA_MARKER) : `${bodyText}\n${CTA_MARKER}`;
@@ -108,7 +108,7 @@ export async function sendNotificationEmail(input: SendNotificationEmailInput): 
 
     const sender = getEmailSender();
     const hero = await emailHeroFor(event, auditTarget, variables, template.heading);
-    const result = await withOneRetry(() => sender.send({ to, subject, html, attachments, hero }));
+    const result = await withOneRetry(() => sender.send({ to, subject, html, attachments, hero, stopRemindersUrl: variables.unsubscribeLink || null }));
 
     await writeAudit(db, {
       entityType: auditTarget.entityType,

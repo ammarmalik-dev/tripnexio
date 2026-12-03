@@ -1,3 +1,5 @@
+import { syncMetaApprovals } from "@/lib/whatsapp/meta-approval";
+import { describeError } from "@/lib/api/describe-error";
 import { NOT_ON_HOLD_WHERE, NO_OPEN_REFUND_WHERE } from "@/lib/automation/active-booking-where";
 import type { NextRequest } from "next/server";
 import { jsonError, jsonSuccess } from "@/lib/api/respond";
@@ -53,6 +55,9 @@ export async function POST(request: NextRequest) {
   try {
     const summary = await recordAutomationRun("staff-alerts", async () => {
       const now = new Date();
+
+      // Client 3 Dec — approved WhatsApp templates are put to use without anyone opening the Admin screen.
+      await syncMetaApprovals(null).catch((error) => console.error("[automation/staff-alerts] meta sync", describeError(error)));
 
       // --- FOLLOW_UP_DUE ----------------------------------------------------
       const dueTasks = await db.task.findMany({

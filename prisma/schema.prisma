@@ -1857,6 +1857,17 @@ model NotificationTemplate {
   /// than guessed at.
   metaTemplateName     String?
   metaTemplateLanguage String?
+  /// Client 3 Dec — the exact text and button ("label|linkVariable") Meta approved under metaTemplateName, so editing the
+  /// text here never changes the values sent to the approved template. Null = the current text.
+  metaTemplateBody     String?
+  metaTemplateButton   String?
+  /// A version sent to Meta and not approved yet; moved to metaTemplate* once approved.
+  metaPendingName      String?
+  metaPendingBody      String?
+  metaPendingButton    String?
+  /// PENDING / REJECTED… as Meta reports it, with its reason.
+  metaPendingStatus    String?
+  metaPendingReason    String?
   /// Client doc 2026-10-20 — the email's heading (hero title); blank = the event's default heading.
   heading              String?
   /// Client doc 2026-10-20 — the button under the message ("Upload Documents", "Download Visa"…) and the
@@ -1892,6 +1903,8 @@ model WhatsAppConversation {
   collectedFields Json         @default("{}")
   leadId          String?
   lastInboundAt   DateTime?
+  /// Client 3 Dec — the customer wrote STOP: no reminders / offers on WhatsApp until they write START.
+  remindersStoppedAt DateTime?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 

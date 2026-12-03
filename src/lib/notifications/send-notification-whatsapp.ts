@@ -1,4 +1,5 @@
 import { db } from "../db";
+import { isReminderEvent } from "./reminder-events";
 import { EVENT_CTA, ctaFor, ctaUrlSuffix, withoutLinkPlaceholder } from "./cta";
 import { writeAudit } from "../audit/log";
 import { getWhatsAppGateway } from "../whatsapp/get-gateway";
@@ -69,7 +70,9 @@ export function metaButtonSuffix(event: string, variables: Record<string, string
  * docs/deployment/WHATSAPP_SETUP.md.
  */
 export async function sendNotificationWhatsApp(input: SendNotificationWhatsAppInput): Promise<void> {
-  const { event, to, variables, auditTarget } = input;
+  const { event, to, auditTarget } = input;
+  // Client 3 Dec — on WhatsApp a reminder is stopped by replying STOP (in its text), not with a link.
+  const variables: Record<string, string> = { ...input.variables, unsubscribeLink: "" };
 
   if (!to) {
     await writeAudit(db, {
@@ -99,7 +102,16 @@ export async function sendNotificationWhatsApp(input: SendNotificationWhatsAppIn
     // free-text message, so send the template body as text even when no
     // Meta-approved template is set up yet. Outside the window a template is
     // required (below).
-    const conversation = await db.whatsAppConversation.findUnique({ where: { waId: to }, select: { lastInboundAt: true } });
+    const conversation = await db.whatsAppConversation.findUnique({ where: { waId: to }, select: { lastInboundAt: true, remindersStoppedAt: true } });
+    if (conversation?.remindersStoppedAt && isReminderEvent(event)) {
+      await writeAudit(db, {
+        entityType: auditTarget.entityType,
+        entityId: auditTarget.entityId,
+        action: "WHATSAPP_SKIPPED",
+        note: `${event}: the customer wrote STOP on WhatsApp`,
+      });
+      return;
+    }
     // Client 2026-10-14 — the event's link (Pay Now, Download…) goes as a tappable button, not a bare URL.
     const cta = ctaFor(event, variables, template);
     if (conversation?.lastInboundAt && conversation.lastInboundAt.getTime() > Date.now() - SESSION_WINDOW_MS) {
@@ -130,14 +142,17 @@ export async function sendNotificationWhatsApp(input: SendNotificationWhatsAppIn
       return;
     }
 
-    const bodyParameters = metaBodyParameters(template.body, variables);
+    // Client 3 Dec — the values follow the text and button Meta approved, also after the text was edited in Admin.
+    const [approvedLabel = "", approvedLink = ""] = (template.metaTemplateButton ?? "").split("|");
+    const approved = template.metaTemplateBody === null ? template : { body: template.metaTemplateBody, ctaLabel: approvedLabel, ctaLink: approvedLink };
+    const bodyParameters = metaBodyParameters(approved.body, variables);
 
     const gateway = getWhatsAppGateway();
     // A body without the link placeholder means the Meta template carries the link as its
     // URL button (https://tripnexio.com/{{1}}) — send the dynamic part for it.
     // Client 2026-10-23 audit — a template whose button link is blank (e.g. nothing to pay yet) still needs a value for
     // Meta's URL button: Track Status with the reference filled in.
-    const buttonUrlSuffix = metaButtonSuffix(event, variables, template);
+    const buttonUrlSuffix = template.metaTemplateBody !== null && !approvedLabel ? undefined : metaButtonSuffix(event, variables, approved);
     const templateName = template.metaTemplateName;
     const result = await withOneRetry(() =>
       gateway.sendTemplateMessage(to, {

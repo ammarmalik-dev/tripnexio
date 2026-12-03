@@ -88,6 +88,8 @@ export function illustrationFor(event: string, serviceType: ServiceType | null, 
   const isFlight = serviceType !== null && FLIGHT_SERVICES.has(serviceType);
   if (event === "LEAD_RECEIVED" || event === "ENQUIRY_RECEIVED") return "request";
   if (event === "QUOTE_READY" || event === "QUOTE_REMINDER" || event === "ABANDONED_QUOTE_COUPON") return "quote";
+  // The payment picture shows a paid receipt: never on a payment still to be made.
+  if (event === "PAYMENT_REMINDER" || event === "PAYMENT_LINK_READY") return "quote";
   if (event.startsWith("PAYMENT_")) return "payment";
   if (event === "OTB_APPROVED") return "boarding";
   if (event === "OUTPUT_DELIVERED" && serviceType !== null) return isFlight ? "boarding" : "approved";

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getWhatsAppGateway } from "@/lib/whatsapp/get-gateway";
 import { handleInboundMessage, type EngineResult } from "@/lib/whatsapp-bot/engine";
 import { AWAITING_VISA_COPY, receiveVisaCopy } from "@/lib/whatsapp-bot/visa-copy";
+import { handleReminderCommand } from "@/lib/whatsapp-bot/stop-reminders";
 import { attachmentNotExpected } from "@/lib/whatsapp-bot/messages";
 import type { DownloadedMedia, WhatsAppGateway } from "@/lib/whatsapp/gateway";
 import { describeError } from "@/lib/api/describe-error";
@@ -116,6 +117,18 @@ export async function POST(request: NextRequest) {
     update: { lastInboundAt: new Date(), ...(profileName ? { customerName: profileName } : {}) },
     create: { waId, customerName: profileName, lastInboundAt: new Date() },
   });
+
+  // Client 3 Dec — STOP / START for reminders, in any step of the chat.
+  const reminderReply = text ? await handleReminderCommand(conversation, text) : null;
+  if (reminderReply) {
+    await db.whatsAppMessageLog.create({ data: { waId, direction: "OUTBOUND", body: reminderReply } });
+    try {
+      await gateway.sendSessionText(waId, reminderReply);
+    } catch (error) {
+      console.error("[whatsapp-webhook] failed to send reply", describeError(error));
+    }
+    return new Response("OK", { status: 200 });
+  }
 
   // Client testing 2026-10-09 (B21) — an attachment is read only when the bot asked
   // for a document (the visa copy); otherwise the customer is asked to type.

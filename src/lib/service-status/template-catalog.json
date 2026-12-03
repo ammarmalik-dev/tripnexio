@@ -13,7 +13,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThanks for choosing TripNexio!\n\nYour New Visa {{country_name}} request has been received. Please complete your payment to proceed.\n\nApplication ID: {{application_id}}\nCountry: {{country_name}}\n\nIf you have already paid, please disregard this message.",
+  "body": "Hi {{customer_name}},\n\nThanks for choosing TripNexio!\n\nYour New Visa request has been received. Please complete your payment to proceed.\n\nApplication ID: {{application_id}}\nCountry: {{country_name}}\n\nIf you have already paid, please disregard this message.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Complete Payment",
   "ctaLink": "payment_link",
   "suggestedMetaName": "NV_COUNTRY_REQUEST_PAYMENT_PENDING_WA"
@@ -32,7 +32,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThanks for choosing TripNexio! Your New Visa Payment has been received.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassengers: {{passenger_count}}\nWe'll update you when there is a next step.",
+  "body": "Hi {{customer_name}},\n\nThanks for choosing TripNexio! Your New Visa Payment has been received.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassengers: {{passenger_count}}\nWe'll update you when there is a next step.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "NV_PAYMENT_RECEIVED_WA"
@@ -70,7 +70,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nPlease upload the following required documents for your New Visa booking:\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger: {{passenger_name}}\nPlease upload: {{required_documents}}",
+  "body": "Hi {{customer_name}},\n\nPlease upload the following required documents for your New Visa booking:\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger: {{passenger_name}}\nPlease upload: {{required_documents}}\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "NV_DOCUMENTS_UPLOAD_WA"
@@ -108,7 +108,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour documents have been validated for booking {{booking_id}} ({{country_name}}). This is not visa approval. We'll update you on the next stage.",
+  "body": "Hi {{customer_name}},\n\nYour documents have been validated for booking {{booking_id}} ({{country_name}}). This is not visa approval. We'll update you on the next stage.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_DOCUMENTS_VALIDATED_WA"
@@ -127,7 +127,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour visa application for {{country_name}} has been submitted to the relevant embassy/authority.\nBooking ID: {{booking_id}}\nWe'll update you when more information is available.",
+  "body": "Hi {{customer_name}},\n\nYour visa application for {{country_name}} has been submitted to the relevant embassy/authority.\nBooking ID: {{booking_id}}\nWe'll update you when more information is available.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Track Application",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_APPLIED_TO_EMBASSY_WA"
@@ -146,7 +146,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThe embassy/immigration authority has requested the following additional documents for your New Visa application:\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger: {{passenger_name}}\nRequired: {{required_documents}}\nReason: {{additional_document_reason}}",
+  "body": "Hi {{customer_name}},\n\nThe embassy/immigration authority has requested the following additional documents for your New Visa application:\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger: {{passenger_name}}\nRequired: {{required_documents}}\nReason: {{additional_document_reason}}\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Submit Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "NV_ADDITIONAL_DOCUMENTS_REQUIRED_WA"
@@ -184,7 +184,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa approval update for booking {{booking_id}} ({{country_name}}).\nApproved passenger(s): {{approved_passenger_names}}\nOther outcomes: {{other_passenger_outcomes}}\n\nYou can also download available visa files from your TripNexio account.",
+  "body": "Hi {{customer_name}},\n\nVisa approval update for booking {{booking_id}} ({{country_name}}).\nApproved passenger(s): {{approved_passenger_names}}\nOther outcomes: {{other_passenger_outcomes}}\n\nYou can also download available visa files from your TripNexio account.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Download Visa",
   "ctaLink": "visa_download_url",
   "suggestedMetaName": "NV_PARTIAL_APPROVAL_WA"
@@ -203,7 +203,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nGood news! Your visa is approved.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger(s): {{approved_passenger_names}}\n\nYou can also download it from your TripNexio account.\nPlease verify it against the passport and report any spelling, visa type or other discrepancy within 24 hours. Full travel instructions and disclaimer are in your email.",
+  "body": "Hi {{customer_name}},\n\nGood news! Your visa is approved.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger(s): {{approved_passenger_names}}\n\nYou can also download it from your TripNexio account.\nPlease verify it against the passport and report any spelling, visa type or other discrepancy within 24 hours. Full travel instructions and disclaimer are in your email.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "Download Visa",
   "ctaLink": "visa_download_url",
   "suggestedMetaName": "NV_VISA_APPROVED_WA"
@@ -222,7 +222,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa application decision for booking {{booking_id}} ({{country_name}}).\nRejected passenger(s): {{rejected_passenger_names}}\nReason: {{rejection_reason}}\nPlease contact TripNexio support if you need assistance.",
+  "body": "Hi {{customer_name}},\n\nVisa application decision for booking {{booking_id}} ({{country_name}}).\nRejected passenger(s): {{rejected_passenger_names}}\nReason: {{rejection_reason}}\nPlease contact TripNexio support if you need assistance.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "View Details",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_VISA_REJECTED_WA"
@@ -241,7 +241,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour New Visa application is on hold.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nReason: {{hold_reason}}\nNext step: {{hold_next_action}}",
+  "body": "Hi {{customer_name}},\n\nYour New Visa application is on hold.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nReason: {{hold_reason}}\nNext step: {{hold_next_action}}\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "View Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_ON_HOLD_WA"
@@ -260,7 +260,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nWe've received your cancellation request for booking {{booking_id}}.\nCountry: {{country_name}}\nPassenger(s): {{cancellation_passenger_names}}\nCancellation is under review. If approved, any eligible refund will follow the applicable refund policy and approval.",
+  "body": "Hi {{customer_name}},\n\nWe've received your cancellation request for booking {{booking_id}}.\nCountry: {{country_name}}\nPassenger(s): {{cancellation_passenger_names}}\nCancellation is under review. If approved, any eligible refund will follow the applicable refund policy and approval.\n\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_CANCELLATION_REQUESTED_WA"
@@ -279,7 +279,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nPartial cancellation confirmed for booking {{booking_id}}.\nCountry: {{country_name}}\nCancelled passenger(s): {{cancelled_passenger_names}}\nOther outcomes: {{other_passenger_outcomes}}\nAny eligible refund is subject to refund policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nPartial cancellation confirmed for booking {{booking_id}}.\nCountry: {{country_name}}\nCancelled passenger(s): {{cancelled_passenger_names}}\nOther outcomes: {{other_passenger_outcomes}}\nAny eligible refund is subject to refund policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_PARTIAL_CANCELLATION_WA"
@@ -298,7 +298,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour New Visa booking {{booking_id}} has been cancelled.\nCountry: {{country_name}}\nCancelled passenger(s): {{cancelled_passenger_names}}\nAny eligible refund will be processed according to the applicable refund policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nYour New Visa booking {{booking_id}} has been cancelled.\nCountry: {{country_name}}\nCancelled passenger(s): {{cancelled_passenger_names}}\nAny eligible refund will be processed according to the applicable refund policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: New Visa\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "NV_CANCELLED_WA"
@@ -336,7 +336,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThanks for choosing TripNexio! We've received your Visa Change request. Application ID: {{application_id}}. Our team will review it and update you when your quotation is ready.",
+  "body": "Hi {{customer_name}},\n\nThanks for choosing TripNexio! We've received your Visa Change request. Application ID: {{application_id}}. Our team will review it and update you when your quotation is ready.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_NEW_WA"
@@ -355,7 +355,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour Visa Change quotation is ready. Application ID: {{application_id}}. Reference: {{quotation_id}}. Total: {{currency}} {{total_amount}}. Please review the package, charges, validity and refund terms.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Change quotation is ready. Application ID: {{application_id}}. Reference: {{quotation_id}}. Total: {{currency}} {{total_amount}}. Please review the package, charges, validity and refund terms.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Review Quotation",
   "ctaLink": "quote_link",
   "suggestedMetaName": "VC_QUOTATION_SENT_WA"
@@ -374,7 +374,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, Your Visa Change quotation is approved. Application ID: {{application_id}}. Please complete payment using the secure button below. Booking confirmation follows successful payment.",
+  "body": "Hi {{customer_name}}, Your Visa Change quotation is approved. Application ID: {{application_id}}. Please complete payment using the secure button below. Booking confirmation follows successful payment.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Proceed to Payment",
   "ctaLink": "payment_link",
   "suggestedMetaName": "VC_QUOTATION_APPROVED_WA"
@@ -393,7 +393,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nReminder: payment for your Visa Change request is pending. Application ID: {{application_id}}. Amount due: {{currency}} {{total_amount}}. Please complete payment using the secure button below. If already paid, please disregard this reminder.",
+  "body": "Hi {{customer_name}},\n\nReminder: payment for your Visa Change request is pending. Application ID: {{application_id}}. Amount due: {{currency}} {{total_amount}}. Please complete payment using the secure button below. If already paid, please disregard this reminder.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Complete Payment",
   "ctaLink": "payment_link",
   "suggestedMetaName": "VC_PAYMENT_PENDING_WA"
@@ -412,7 +412,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, Thanks for choosing TripNexio! Your Visa Change booking is received and payment is confirmed. Booking ID: {{booking_id}}. Please check your email for the invoice and next steps.",
+  "body": "Hi {{customer_name}}, Thanks for choosing TripNexio! Your Visa Change booking is received and payment is confirmed. Booking ID: {{booking_id}}. Please check your email for the invoice and next steps.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "VC_PAID_WA"
@@ -431,7 +431,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nFollowing documents are required for Visa Change booking {{booking_id}}. Passenger(s): {{affected_passenger_names}}. Documents: {{required_document_list}}. Please upload them securely using the button below.",
+  "body": "Hi {{customer_name}},\n\nFollowing documents are required for Visa Change booking {{booking_id}}. Passenger(s): {{affected_passenger_names}}. Documents: {{required_document_list}}. Please upload them securely using the button below.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "VC_DOCUMENTS_PENDING_WA"
@@ -469,7 +469,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour Visa Change documents have been validated. Booking ID: {{booking_id}}. We'll update you when the next confirmed stage is reached. This is not visa approval.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Change documents have been validated. Booking ID: {{booking_id}}. We'll update you when the next confirmed stage is reached. This is not visa approval.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_DOCUMENTS_VALIDATED_WA"
@@ -488,7 +488,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour Visa Change package is ready. Booking ID: {{booking_id}}. Passenger(s): {{passenger_names}}.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Change package is ready. Booking ID: {{booking_id}}. Passenger(s): {{passenger_names}}.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Download Package",
   "ctaLink": "secure_package_link",
   "suggestedMetaName": "VC_PACKAGE_GENERATED_WA"
@@ -507,7 +507,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThe exit step for Visa Change booking {{booking_id}} is completed. Passenger(s): {{passenger_names}}. The next step is preparing your application for submission.",
+  "body": "Hi {{customer_name}},\n\nThe exit step for Visa Change booking {{booking_id}} is completed. Passenger(s): {{passenger_names}}. The next step is preparing your application for submission.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_EXIT_COMPLETED_WA"
@@ -526,7 +526,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour Visa Change application has been submitted. Booking ID: {{booking_id}}. We'll notify you when there is a verified update. Decisions remain subject to the relevant authorities.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Change application has been submitted. Booking ID: {{booking_id}}. We'll notify you when there is a verified update. Decisions remain subject to the relevant authorities.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_APPLIED_TO_EMBASSY_WA"
@@ -545,8 +545,8 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nAdditional documents are required for Visa Change booking {{booking_id}}. Passenger(s): {{affected_passenger_names}}. Documents: {{additional_document_list}}. Details: {{customer_safe_request_reason}}. Please submit securely using the button below.",
-  "ctaLabel": "Submit Additional Documents",
+  "body": "Hi {{customer_name}},\n\nAdditional documents are required for Visa Change booking {{booking_id}}. Passenger(s): {{affected_passenger_names}}. Documents: {{additional_document_list}}. Details: {{customer_safe_request_reason}}. Please submit securely using the button below.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
+  "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "VC_ADDITIONAL_DOCUMENTS_REQUIRED_WA"
  },
@@ -583,8 +583,8 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa approval update for Visa Change booking {{booking_id}}. Approved passenger(s): {{approved_passenger_names}}. Other passenger outcome(s): {{other_passenger_outcomes}}. Please check each visa against the matching passport and report discrepancies within 24 hours. Full disclaimer is in your email.",
-  "ctaLabel": "Download Approved Visa(s)",
+  "body": "Hi {{customer_name}},\n\nVisa approval update for Visa Change booking {{booking_id}}. Approved passenger(s): {{approved_passenger_names}}. Other passenger outcome(s): {{other_passenger_outcomes}}. Please check each visa against the matching passport and report discrepancies within 24 hours. Full disclaimer is in your email.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
+  "ctaLabel": "Download Visa",
   "ctaLink": "visa_download_url",
   "suggestedMetaName": "VC_VISA_APPROVED_PARTIAL_APPLICANTS_WA"
  },
@@ -602,7 +602,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nGood news! Your visa is approved.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger(s): {{approved_passenger_names}}\n\nYou can also download it from your TripNexio account.\nPlease verify it against the passport and report any spelling, visa type or other discrepancy within 24 hours. Full travel instructions and disclaimer are in your email.",
+  "body": "Hi {{customer_name}},\n\nGood news! Your visa is approved.\nBooking ID: {{booking_id}}\nCountry: {{country_name}}\nPassenger(s): {{approved_passenger_names}}\n\nYou can also download it from your TripNexio account.\nPlease verify it against the passport and report any spelling, visa type or other discrepancy within 24 hours. Full travel instructions and disclaimer are in your email.\n\nService: Visa Change\n\nTeam TripNexio",
   "ctaLabel": "Download Visa",
   "ctaLink": "visa_download_url",
   "suggestedMetaName": "VC_VISA_APPROVED_WA"
@@ -621,7 +621,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa application update for booking {{booking_id}}: the application for {{rejected_passenger_names}} was rejected. Reason, if available: {{customer_safe_rejection_reason}}.",
+  "body": "Hi {{customer_name}},\n\nVisa application update for booking {{booking_id}}: the application for {{rejected_passenger_names}} was rejected. Reason, if available: {{customer_safe_rejection_reason}}.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_VISA_REJECTED_WA"
@@ -640,7 +640,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa Change booking {{booking_id}} is temporarily on hold. Passenger(s): {{affected_passenger_names}}. Reason/next step: {{customer_safe_hold_reason}}. We'll update you when the status changes.",
+  "body": "Hi {{customer_name}},\n\nVisa Change booking {{booking_id}} is temporarily on hold. Passenger(s): {{affected_passenger_names}}. Reason/next step: {{customer_safe_hold_reason}}. We'll update you when the status changes.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Details",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_ON_HOLD_WA"
@@ -659,7 +659,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nWe've received your cancellation request for Visa Change booking {{booking_id}}. It is under review and is not final until confirmed. Any eligible refund is subject to policy and approval.",
+  "body": "Hi {{customer_name}},\n\nWe've received your cancellation request for Visa Change booking {{booking_id}}. It is under review and is not final until confirmed. Any eligible refund is subject to policy and approval.\n\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_CANCELLATION_REQUESTED_WA"
@@ -678,7 +678,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa Change booking {{booking_id}} has been partially cancelled. Cancelled: {{cancelled_passenger_names}}. Still active: {{active_passenger_names}}. Any eligible refund is subject to policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nVisa Change booking {{booking_id}} has been partially cancelled. Cancelled: {{cancelled_passenger_names}}. Still active: {{active_passenger_names}}. Any eligible refund is subject to policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_PARTIALLY_CANCELLED_WA"
@@ -697,7 +697,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nVisa Change booking {{booking_id}} has been cancelled. Any eligible refund is subject to the applicable refund policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nVisa Change booking {{booking_id}} has been cancelled. Any eligible refund is subject to the applicable refund policy and approval.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Visa Change\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "VC_CANCELLED_WA"
@@ -735,7 +735,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We've received your Visa Extension request. Reference: {{lead_id}}.",
+  "body": "Hi {{customer_name}},\n\nWe've received your Visa Extension request. Reference: {{lead_id}}.\n\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_01_WA"
@@ -773,7 +773,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We're unable to proceed with your Visa Extension request. Reason: {{verified_customer_safe_reason}}.",
+  "body": "Hi {{customer_name}},\n\nWe're unable to proceed with your Visa Extension request. Reason: {{verified_customer_safe_reason}}.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Contact Support",
   "ctaLink": "support_link",
   "suggestedMetaName": "EXT_03_WA"
@@ -792,7 +792,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension quotation is ready. Total: {{total_amount}}.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension quotation is ready. Total: {{total_amount}}.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Review Quotation",
   "ctaLink": "quote_link",
   "suggestedMetaName": "EXT_04_WA"
@@ -811,7 +811,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension quotation is approved.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension quotation is approved.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Pay Now",
   "ctaLink": "payment_link",
   "suggestedMetaName": "EXT_05_WA"
@@ -830,7 +830,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Payment is pending for your Visa Extension. Total: {{total_amount}}.",
+  "body": "Hi {{customer_name}},\n\nPayment is pending for your Visa Extension. Total: {{total_amount}}.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Pay Now",
   "ctaLink": "payment_link",
   "suggestedMetaName": "EXT_06_WA"
@@ -849,7 +849,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Payment received for your Visa Extension. Booking ID: {{booking_id}}. We'll update you as processing progresses.",
+  "body": "Hi {{customer_name}},\n\nPayment received for your Visa Extension. Booking ID: {{booking_id}}. We'll update you as processing progresses.\n\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "EXT_07_WA"
@@ -887,7 +887,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension application has been submitted. Approval and timing depend on the authority.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension application has been submitted. Approval and timing depend on the authority.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_09_WA"
@@ -906,7 +906,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Immigration has not accepted your Visa Extension request. Reason: {{verified_customer_safe_reason}}. Refund eligibility is reviewed separately.",
+  "body": "Hi {{customer_name}},\n\nImmigration has not accepted your Visa Extension request. Reason: {{verified_customer_safe_reason}}. Refund eligibility is reviewed separately.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Contact Support",
   "ctaLink": "support_link",
   "suggestedMetaName": "EXT_10_WA"
@@ -925,7 +925,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Additional documents required for {{passenger_name}}: {{requested_items}}.",
+  "body": "Hi {{customer_name}},\n\nAdditional documents required for {{passenger_name}}: {{requested_items}}.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "EXT_11_WA"
@@ -982,7 +982,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Partial approval for {{booking_id}}. Approved: {{approved_passengers}}. Other applicants: {{pending_or_not_approved_passengers}}.",
+  "body": "Hi {{customer_name}},\n\nPartial approval for {{booking_id}}. Approved: {{approved_passengers}}. Other applicants: {{pending_or_not_approved_passengers}}.\n\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_14_WA"
@@ -1001,7 +1001,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension has been approved. We'll share the copy once received and verified.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension has been approved. We'll share the copy once received and verified.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_15_WA"
@@ -1020,7 +1020,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension request was rejected. {{verified_customer_safe_reason_or_authority_provided_no_reason}}",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension request was rejected. {{verified_customer_safe_reason_or_authority_provided_no_reason}}\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Contact Support",
   "ctaLink": "support_link",
   "suggestedMetaName": "EXT_16_WA"
@@ -1039,7 +1039,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension request is on hold. Update: {{verified_customer_safe_reason}}.",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension request is on hold. Update: {{verified_customer_safe_reason}}.\n\nBooking ID: {{booking_id}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_17_WA"
@@ -1058,7 +1058,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We received your cancellation request for {{booking_id}}. Cancellation is not final until confirmed.",
+  "body": "Hi {{customer_name}},\n\nWe received your cancellation request for {{booking_id}}. Cancellation is not final until confirmed.\n\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_18_WA"
@@ -1077,7 +1077,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Booking {{booking_id}} is partially cancelled. Cancelled: {{cancelled_passengers_or_items}}. Remaining: {{remaining_passengers_or_items}}.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nBooking {{booking_id}} is partially cancelled. Cancelled: {{cancelled_passengers_or_items}}. Remaining: {{remaining_passengers_or_items}}.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_19_WA"
@@ -1096,7 +1096,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Visa Extension booking {{booking_id}} has been cancelled. Any refund is reviewed separately.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nYour Visa Extension booking {{booking_id}} has been cancelled. Any refund is reviewed separately.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "EXT_20_WA"
@@ -1153,7 +1153,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We've received your OK to Board (OTB) request. Booking reference: {{booking_id}}. We'll update you as your request progresses.",
+  "body": "Hi {{customer_name}},\n\nWe've received your OK to Board (OTB) request. Booking reference: {{booking_id}}. We'll update you as your request progresses.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Pay Now",
   "ctaLink": "payment_link",
   "suggestedMetaName": "OTB_01_NEW_WA"
@@ -1172,7 +1172,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your payment for OTB booking {{booking_id}} is confirmed. Amount: {{payment_amount}}. Payment confirmation does not mean OTB approval.",
+  "body": "Hi {{customer_name}},\n\nYour payment for OTB booking {{booking_id}} is confirmed. Amount: {{payment_amount}}. Payment confirmation does not mean OTB approval.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "OTB_02_PAYMENT_SUCCESSFUL_WA"
@@ -1191,7 +1191,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We need the following document(s) for OTB booking {{booking_id}}: {{required_documents}}.",
+  "body": "Hi {{customer_name}},\n\nWe need the following document(s) for OTB booking {{booking_id}}: {{required_documents}}.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_03_DOCUMENT_REQUIRED_WA"
@@ -1229,7 +1229,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "The submitted documents for OTB booking {{booking_id}} have been validated. This does not guarantee airline approval.",
+  "body": "Hi {{customer_name}},\n\nThe submitted documents for OTB booking {{booking_id}} have been validated. This does not guarantee airline approval.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_05_DOCUMENTS_VALIDATED_WA"
@@ -1248,7 +1248,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your OTB request for booking {{booking_id}} has been sent to the airline. The airline controls the decision and response time.",
+  "body": "Hi {{customer_name}},\n\nYour OTB request for booking {{booking_id}} has been sent to the airline. The airline controls the decision and response time.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_06_SENT_TO_AIRLINES_WA"
@@ -1324,7 +1324,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "The airline has approved the OTB request for {{passenger_names}} under booking {{booking_id}}. This is a status notification; TripNexio does not issue a separate OTB approval PDF.",
+  "body": "Hi {{customer_name}},\n\nThe airline has approved the OTB request for {{passenger_names}} under booking {{booking_id}}. This is a status notification; TripNexio does not issue a separate OTB approval PDF.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_10_OTB_APPROVED_WA"
@@ -1343,7 +1343,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "There is a partial outcome for OTB booking {{booking_id}}. Approved passenger(s): {{approved_passengers}}. Other passenger(s)/outcome: {{pending_or_rejected_passengers}}.",
+  "body": "Hi {{customer_name}},\n\nThere is a partial outcome for OTB booking {{booking_id}}. Approved passenger(s): {{approved_passengers}}. Other passenger(s)/outcome: {{pending_or_rejected_passengers}}.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_11_PARTIALLY_APPROVED_WA"
@@ -1362,7 +1362,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "The OTB request for {{passenger_names}} under booking {{booking_id}} was not approved by the airline. Reason: {{verified_reason}}. For assistance, contact support@tripnexio.com.",
+  "body": "Hi {{customer_name}},\n\nThe OTB request for {{passenger_names}} under booking {{booking_id}} was not approved by the airline. Reason: {{verified_reason}}. For assistance, contact support@tripnexio.com.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_12_REJECTED_WA"
@@ -1381,7 +1381,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We've received the partial cancellation request for {{cancelled_passengers}} under booking {{booking_id}}. It is under review; cancellation is not final yet.",
+  "body": "Hi {{customer_name}},\n\nWe've received the partial cancellation request for {{cancelled_passengers}} under booking {{booking_id}}. It is under review; cancellation is not final yet.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_13_PARTIALLY_CANCELLATION_REQUESTED_WA"
@@ -1400,7 +1400,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Booking {{booking_id}} has been partially cancelled for: {{cancelled_passengers}}. Other passengers, if any, are not included. Any refund update will be sent when confirmed.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nBooking {{booking_id}} has been partially cancelled for: {{cancelled_passengers}}. Other passengers, if any, are not included. Any refund update will be sent when confirmed.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_14_PARTIALLY_CANCELLED_WA"
@@ -1419,7 +1419,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We've received the cancellation request for OTB booking {{booking_id}}. It is under review and is not yet confirmed as cancelled.",
+  "body": "Hi {{customer_name}},\n\nWe've received the cancellation request for OTB booking {{booking_id}}. It is under review and is not yet confirmed as cancelled.\n\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_15_CANCELLATION_REQUESTED_WA"
@@ -1438,7 +1438,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "OTB booking {{booking_id}} is now marked as cancelled. Any applicable refund will be updated separately once confirmed.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nOTB booking {{booking_id}} is now marked as cancelled. Any applicable refund will be updated separately once confirmed.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: OTB\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "OTB_16_CANCELLED_WA"
@@ -1514,7 +1514,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your Return Verified Ticket request {{booking_id}} has been received. We'll review the details and update you on the next step.",
+  "body": "Hi {{customer_name}},\n\nYour Return Verified Ticket request {{booking_id}} has been received. We'll review the details and update you on the next step.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Pay Now",
   "ctaLink": "payment_link",
   "suggestedMetaName": "rvt_new"
@@ -1533,7 +1533,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Payment for request {{booking_id}} is completed. We'll proceed with the next step and notify you if any document or information is required.",
+  "body": "Hi {{customer_name}},\n\nPayment for request {{booking_id}} is completed. We'll proceed with the next step and notify you if any document or information is required.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "rvt_paid"
@@ -1552,7 +1552,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your request {{booking_id}} is awaiting document review/validation.",
+  "body": "Hi {{customer_name}},\n\nYour request {{booking_id}} is awaiting document review/validation.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "rvt_document_pending"
@@ -1571,7 +1571,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Action required for {{booking_id}}: {{missing_or_incorrect_documents}}. Processing continues after review.",
+  "body": "Hi {{customer_name}},\n\nAction required for {{booking_id}}: {{missing_or_incorrect_documents}}. Processing continues after review.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "rvt_document_required"
@@ -1609,7 +1609,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Documents for {{booking_id}} have been validated. We'll move to the next processing step and keep you updated.",
+  "body": "Hi {{customer_name}},\n\nDocuments for {{booking_id}} have been validated. We'll move to the next processing step and keep you updated.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "rvt_documents_validated"
@@ -1628,7 +1628,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We're unable to proceed with request {{booking_id}} at this time. Reason: {{customer_safe_reason}}. Next step, if available: {{next_step}}. Contact {{support_email}} for help.",
+  "body": "Hi {{customer_name}},\n\nWe're unable to proceed with request {{booking_id}} at this time. Reason: {{customer_safe_reason}}. Next step, if available: {{next_step}}. Contact {{support_email}} for help.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Contact Support",
   "ctaLink": "support_link",
   "suggestedMetaName": "rvt_unable_to_process"
@@ -1647,7 +1647,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Update for {{booking_id}}: your request has been sent to the airlines for processing. We'll notify you when there is a further update.",
+  "body": "Hi {{customer_name}},\n\nUpdate for {{booking_id}}: your request has been sent to the airlines for processing. We'll notify you when there is a further update.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "rvt_sent_to_airlines"
@@ -1666,7 +1666,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Your ticket/reservation for {{booking_id}} has been issued. Please check passenger and travel details.",
+  "body": "Hi {{customer_name}},\n\nYour ticket/reservation for {{booking_id}} has been issued. Please check passenger and travel details.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Download Ticket",
   "ctaLink": "ticket_download_link",
   "suggestedMetaName": "rvt_ticket_issued"
@@ -1685,7 +1685,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "We've received the cancellation request for {{booking_id}}. It is under review and is not confirmed yet. We'll update you once reviewed.",
+  "body": "Hi {{customer_name}},\n\nWe've received the cancellation request for {{booking_id}}. It is under review and is not confirmed yet. We'll update you once reviewed.\n\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "rvt_cancellation_requested"
@@ -1704,7 +1704,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Partial cancellation confirmed for {{booking_id}}. Cancelled passenger(s)/segment(s): {{cancelled_scope}}. Remaining active passenger(s)/segment(s): {{remaining_scope}}.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nPartial cancellation confirmed for {{booking_id}}. Cancelled passenger(s)/segment(s): {{cancelled_scope}}. Remaining active passenger(s)/segment(s): {{remaining_scope}}.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "rvt_partially_cancelled"
@@ -1723,7 +1723,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Cancellation for {{booking_id}} is confirmed. Cancelled scope: {{cancelled_scope}}. Refund status, if applicable: {{refund_status}}.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}},\n\nCancellation for {{booking_id}} is confirmed. Cancelled scope: {{cancelled_scope}}. Refund status, if applicable: {{refund_status}}.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Return Ticket\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "rvt_cancelled"
@@ -1780,7 +1780,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nWe've received your TripNexio special fare request {{booking_id}} for {{origin}} → {{destination}} ({{passenger_count}} PAX) on {{travel_date}}. Our team will review it and update you if a suitable fare is available.",
+  "body": "Hi {{customer_name}},\n\nWe've received your TripNexio special fare request {{booking_id}} for {{origin}} → {{destination}} ({{passenger_count}} PAX) on {{travel_date}}. Our team will review it and update you if a suitable fare is available.\n\nService: Flight Special Fare\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_01_WA"
@@ -1799,7 +1799,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour special fare quotation is ready.\nRoute: {{origin}} → {{destination}} ({{passenger_count}} PAX) | Date: {{travel_date}}\nItinerary: {{itinerary_summary}}\nTotal: {{currency}} {{quoted_amount}}\nValid until: {{quote_expiry_time}}\nFare is subject to final availability. Payment must be completed before expiry; payment does not confirm ticket issuance.",
+  "body": "Hi {{customer_name}},\n\nYour special fare quotation is ready.\nRoute: {{origin}} → {{destination}} ({{passenger_count}} PAX) | Date: {{travel_date}}\nItinerary: {{itinerary_summary}}\nTotal: {{currency}} {{quoted_amount}}\nValid until: {{quote_expiry_time}}\nFare is subject to final availability. Payment must be completed before expiry; payment does not confirm ticket issuance.\n\nBooking ID: {{booking_id}}\nService: Flight Special Fare\n\nTeam TripNexio",
   "ctaLabel": "Review Quotation",
   "ctaLink": "quote_link",
   "suggestedMetaName": "SF_02_WA"
@@ -1818,7 +1818,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nFlight option selected successfully — thank you. Our team will review your selection and proceed with the booking.\n\nSelected flight: {{itinerary_summary}}\nAirline / flight no.: {{airline_flight_number}}\nPassengers: {{passenger_count}} PAX\nTotal: {{currency}} {{quoted_amount}}\nPlease complete payment before {{quote_expiry_time}}.",
+  "body": "Hi {{customer_name}},\n\nFlight option selected successfully — thank you. Our team will review your selection and proceed with the booking.\n\nSelected flight: {{itinerary_summary}}\nAirline / flight no.: {{airline_flight_number}}\nPassengers: {{passenger_count}} PAX\nTotal: {{currency}} {{quoted_amount}}\nPlease complete payment before {{quote_expiry_time}}.\n\nBooking ID: {{booking_id}}\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Continue to Payment",
   "ctaLink": "payment_link",
   "suggestedMetaName": "SF_03_WA"
@@ -1837,7 +1837,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nReminder: quotation {{booking_id}} expires at {{quote_expiry_time}}. Amount: {{currency}} {{quoted_amount}}. Please pay before expiry if you wish to proceed.",
+  "body": "Hi {{customer_name}},\n\nReminder: quotation {{booking_id}} expires at {{quote_expiry_time}}. Amount: {{currency}} {{quoted_amount}}. Please pay before expiry if you wish to proceed.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio\n\nReply STOP to stop these reminders.",
   "ctaLabel": "Pay Now",
   "ctaLink": "payment_link",
   "suggestedMetaName": "SF_04_WA"
@@ -1856,7 +1856,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour quotation {{booking_id}} has expired and the fare is no longer guaranteed. Request a fresh quotation if you'd like us to check again.",
+  "body": "Hi {{customer_name}},\n\nYour quotation {{booking_id}} has expired and the fare is no longer guaranteed. Request a fresh quotation if you'd like us to check again.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "New Quotation",
   "ctaLink": "new_quote_link",
   "suggestedMetaName": "SF_05_WA"
@@ -1875,7 +1875,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nWe've received your request for an updated quotation for {{booking_id}}. Our team will review current options and update you.",
+  "body": "Hi {{customer_name}},\n\nWe've received your request for an updated quotation for {{booking_id}}. Our team will review current options and update you.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_06_WA"
@@ -1894,7 +1894,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nQuotation {{booking_id}} is awaiting payment. Amount: {{currency}} {{amount_due}}. Payment must be completed before {{quote_expiry_time}}.",
+  "body": "Hi {{customer_name}},\n\nQuotation {{booking_id}} is awaiting payment. Amount: {{currency}} {{amount_due}}. Payment must be completed before {{quote_expiry_time}}.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Complete Payment",
   "ctaLink": "payment_link",
   "suggestedMetaName": "SF_07_WA"
@@ -1913,7 +1913,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nPayment received for {{booking_id}}: {{currency}} {{paid_amount}}. We'll check final availability now. Your ticket has not yet been issued.",
+  "body": "Hi {{customer_name}},\n\nPayment received for {{booking_id}}: {{currency}} {{paid_amount}}. We'll check final availability now. Your ticket has not yet been issued.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "SF_08_WA"
@@ -1932,7 +1932,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nWe're checking final availability for {{origin}} → {{destination}} ({{passenger_count}} PAX) on {{travel_date}}. Your ticket is not yet issued.",
+  "body": "Hi {{customer_name}},\n\nWe're checking final availability for {{origin}} → {{destination}} ({{passenger_count}} PAX) on {{travel_date}}. Your ticket is not yet issued.\n\nBooking ID: {{booking_id}}\nService: Flight Special Fare\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_09_WA"
@@ -1951,7 +1951,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nDocuments required for {{booking_id}}:\n{{missing_documents_list}}\nPassengers: {{passengers_requiring_documents}}\nPlease upload clear, valid copies.",
+  "body": "Hi {{customer_name}},\n\nDocuments required for {{booking_id}}:\n{{missing_documents_list}}\nPassengers: {{passengers_requiring_documents}}\nPlease upload clear, valid copies.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link",
   "suggestedMetaName": "SF_10_WA"
@@ -1970,7 +1970,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nDocuments for booking {{booking_id}} have been validated. We'll continue processing and update you.",
+  "body": "Hi {{customer_name}},\n\nDocuments for booking {{booking_id}} have been validated. We'll continue processing and update you.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_11_WA"
@@ -1989,7 +1989,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nBooking {{booking_id}} has been sent to the airline for processing. The ticket has not yet been issued.",
+  "body": "Hi {{customer_name}},\n\nBooking {{booking_id}} has been sent to the airline for processing. The ticket has not yet been issued.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_12_WA"
@@ -2008,7 +2008,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThe requested flight is unavailable.\nRequested: {{requested_origin}} → {{requested_destination}} ({{passenger_count}} PAX)\nAlternative: {{alternative_origin}} → {{alternative_destination}}\nItinerary: {{alternative_itinerary}}\nFare: {{currency}} {{alternative_amount}} | Difference: {{currency}} {{fare_difference}}\nPlease review route and itinerary. Not confirmed until accepted and any required payment is complete.",
+  "body": "Hi {{customer_name}},\n\nThe requested flight is unavailable.\nRequested: {{requested_origin}} → {{requested_destination}} ({{passenger_count}} PAX)\nAlternative: {{alternative_origin}} → {{alternative_destination}}\nItinerary: {{alternative_itinerary}}\nFare: {{currency}} {{alternative_amount}} | Difference: {{fare_difference}}\nPlease review route and itinerary. Not confirmed until accepted and any required payment is complete.\n\nBooking ID: {{booking_id}}\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Review Alternative",
   "ctaLink": "secure_link",
   "suggestedMetaName": "SF_13_WA"
@@ -2027,7 +2027,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour approved alternative requires an additional payment of {{currency}} {{additional_amount}} by {{payment_deadline}}. Availability is not guaranteed until confirmed.",
+  "body": "Hi {{customer_name}},\n\nYour approved alternative requires an additional payment of {{currency}} {{additional_amount}} by {{payment_deadline}}. Availability is not guaranteed until confirmed.\n\nBooking ID: {{booking_id}}\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Pay Difference",
   "ctaLink": "payment_link",
   "suggestedMetaName": "SF_14_WA"
@@ -2046,7 +2046,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour ticket for {{booking_id}} has been issued. Route: {{origin}} → {{destination}} ({{passenger_count}} PAX) | Date: {{travel_date}} | Flight: {{airline_flight_number}} | PNR: {{pnr}} | Baggage: {{baggage}}. Download and check all details immediately; report errors within 12 hours. Arrive at least 2 hours before domestic flights and 4 hours before international flights. Carry required ID/passport, visas and transit documents; confirm terminal, flight status, check-in and baggage rules with the airline. Passengers are responsible for visa, transit, immigration and OTB requirements where applicable. Have a safe and pleasant journey with TripNexio!",
+  "body": "Hi {{customer_name}},\n\nYour ticket for {{booking_id}} has been issued. Route: {{origin}} → {{destination}} ({{passenger_count}} PAX) | Date: {{travel_date}} | Flight: {{airline_flight_number}} | PNR: {{pnr}} | Baggage: {{baggage}}. Download and check all details immediately; report errors within 12 hours. Arrive at least 2 hours before domestic flights and 4 hours before international flights. Carry required ID/passport, visas and transit documents; confirm terminal, flight status, check-in and baggage rules with the airline. Passengers are responsible for visa, transit, immigration and OTB requirements where applicable. Have a safe and pleasant journey with TripNexio!\n\nService: Flight Special Fare\n\nTeam TripNexio",
   "ctaLabel": "Download Ticket",
   "ctaLink": "ticket_download_link",
   "suggestedMetaName": "SF_15_WA"
@@ -2065,7 +2065,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nBooking {{booking_id}} is temporarily on hold.\nReason: {{customer_safe_hold_reason}}\nWe'll update you when there is progress.",
+  "body": "Hi {{customer_name}},\n\nBooking {{booking_id}} is temporarily on hold.\nReason: {{customer_safe_hold_reason}}\nWe'll update you when there is progress.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Status",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_16_WA"
@@ -2084,7 +2084,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nWe've received your ticket cancellation request for {{booking_id}}. Passengers/segments: {{cancellation_scope}}. The ticket is not yet cancelled.",
+  "body": "Hi {{customer_name}},\n\nWe've received your ticket cancellation request for {{booking_id}}. Passengers/segments: {{cancellation_scope}}. The ticket is not yet cancelled.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_17_WA"
@@ -2103,7 +2103,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour cancellation request for {{booking_id}} has been submitted to the airline. Cancellation is not confirmed until airline processing is complete.",
+  "body": "Hi {{customer_name}},\n\nYour cancellation request for {{booking_id}} has been submitted to the airline. Cancellation is not confirmed until airline processing is complete.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Cancellation",
   "ctaLink": "secure_refund_link",
   "suggestedMetaName": "SF_18_WA"
@@ -2122,8 +2122,8 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nCancellation quotation for {{booking_id}}:\nCancellation charges: {{currency}} {{cancellation_charges}}\nEstimated refund: {{currency}} {{estimated_refund}}\nValid until: {{cancellation_quote_expiry}}\nPlease review. Cancellation proceeds only after your approval and remains subject to airline rules.",
-  "ctaLabel": "Review Cancellation Quote",
+  "body": "Hi {{customer_name}},\n\nCancellation quotation for {{booking_id}}:\nCancellation charges: {{currency}} {{cancellation_charges}}\nEstimated refund: {{estimated_refund}}\nValid until: {{cancellation_quote_expiry}}\nPlease review. Cancellation proceeds only after your approval and remains subject to airline rules.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
+  "ctaLabel": "Review Quote",
   "ctaLink": "secure_link",
   "suggestedMetaName": "SF_19_WA"
  },
@@ -2141,7 +2141,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nYour approval of the cancellation quotation for {{booking_id}} has been received. We'll submit the approved cancellation to the airline. The ticket is not yet confirmed cancelled.",
+  "body": "Hi {{customer_name}},\n\nYour approval of the cancellation quotation for {{booking_id}} has been received. We'll submit the approved cancellation to the airline. The ticket is not yet confirmed cancelled.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Cancellation",
   "ctaLink": "secure_refund_link",
   "suggestedMetaName": "SF_20_WA"
@@ -2179,7 +2179,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nThe airline has confirmed cancellation of booking {{booking_id}}.\nPassengers/segments: {{cancellation_scope}}\nEstimated refund: {{currency}} {{estimated_refund}}\nWe'll update you as the refund progresses.",
+  "body": "Hi {{customer_name}},\n\nThe airline has confirmed cancellation of booking {{booking_id}}.\nPassengers/segments: {{cancellation_scope}}\nEstimated refund: {{currency}} {{estimated_refund}}\nWe'll update you as the refund progresses.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_22_WA"
@@ -2255,7 +2255,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, the requested flight for booking {{booking_id}} is unavailable at final confirmation. Sorry for the inconvenience. Alternative: {{alternative_summary}}. Please review the options and choose an alternative or request cancellation. No ticket has been issued.",
+  "body": "Hi {{customer_name}}, the requested flight for booking {{booking_id}} is unavailable at final confirmation. Sorry for the inconvenience. Alternative: {{alternative_summary}}. Please review the options and choose an alternative or request cancellation. No ticket has been issued.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Review Options",
   "ctaLink": "secure_link",
   "suggestedMetaName": "SF_27_WA"
@@ -2274,7 +2274,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, we've received your normal cancellation request for booking {{booking_id}}. The ticket is not yet cancelled. We'll share airline cancellation charges and the estimated refund for approval before final cancellation.",
+  "body": "Hi {{customer_name}}, we've received your normal cancellation request for booking {{booking_id}}. The ticket is not yet cancelled. We'll share airline cancellation charges and the estimated refund for approval before final cancellation.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Request",
   "ctaLink": "track_status_url",
   "suggestedMetaName": "SF_28_WA"
@@ -2312,7 +2312,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, we're waiting for your response to continue your {{service_name}} request.\nReference: {{booking_id}}\nPlease review your booking and respond when you can.",
+  "body": "Hi {{customer_name}}, we're waiting for your response to continue your {{service_name}} request.\nReference: {{booking_id}}\nPlease review your booking and respond when you can.\n\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url"
  },
@@ -2330,7 +2330,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}},\n\nPlease upload the following required documents for your Visa Extension:\nBooking ID: {{booking_id}}\nPassenger: {{passenger_name}}\nPlease upload: {{required_documents}}",
+  "body": "Hi {{customer_name}},\n\nPlease upload the following required documents for your Visa Extension:\nBooking ID: {{booking_id}}\nPassenger: {{passenger_name}}\nPlease upload: {{required_documents}}\nService: Visa Extension\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Upload Documents",
   "ctaLink": "secure_upload_link"
  },
@@ -2348,7 +2348,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, a partial cancellation is confirmed for booking {{booking_id}}.\nCancelled: {{cancelled_passenger_names}}\nStill active: {{active_passenger_names}}\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}",
+  "body": "Hi {{customer_name}}, a partial cancellation is confirmed for booking {{booking_id}}.\nCancelled: {{cancelled_passenger_names}}\nStill active: {{active_passenger_names}}\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Refund",
   "ctaLink": "secure_refund_link"
  },
@@ -2366,7 +2366,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, your flight booking {{booking_id}} is cancelled and the refund is approved.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nBanks usually take 5–7 working days to show it.",
+  "body": "Hi {{customer_name}}, your flight booking {{booking_id}} is cancelled and the refund is approved.\nRefund ID: {{refund_id}} · Amount: {{currency}} {{refund_amount}}\nBanks usually take 5–7 working days to show it.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Track Refund",
   "ctaLink": "secure_refund_link"
  },
@@ -2384,7 +2384,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, the airline has cancelled the flight on your booking {{booking_id}} ({{airline_flight_number}}). This was the airline's decision, not yours. Our team will share the alternatives and refund options shortly.",
+  "body": "Hi {{customer_name}}, the airline has cancelled the flight on your booking {{booking_id}} ({{airline_flight_number}}). This was the airline's decision, not yours. Our team will share the alternatives and refund options shortly.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "View Booking",
   "ctaLink": "track_status_url"
  },
@@ -2402,7 +2402,7 @@
   "channel": "WHATSAPP",
   "subject": null,
   "heading": null,
-  "body": "Hi {{customer_name}}, the airline has rescheduled the flight on your booking {{booking_id}}.\nOriginal: {{airline_flight_number}}\nRevised: {{alternative_itinerary}}\nPlease review and tell us whether you accept the new schedule or want a refund.",
+  "body": "Hi {{customer_name}}, the airline has rescheduled the flight on your booking {{booking_id}}.\nOriginal: {{airline_flight_number}}\nRevised: {{alternative_itinerary}}\nPlease review and tell us whether you accept the new schedule or want a refund.\n\nService: Flight Special Fare\nCountry: {{country_name}}\n\nTeam TripNexio",
   "ctaLabel": "Review Options",
   "ctaLink": "secure_link"
  }

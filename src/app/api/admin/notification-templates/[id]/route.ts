@@ -42,8 +42,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
   }
 
+  // A Meta name typed by hand is for the current text.
+  const nameTyped = parsed.data.metaTemplateName !== undefined && parsed.data.metaTemplateName !== (existing.metaTemplateName ?? "");
+
   const updated = await db.$transaction(async (tx) => {
-    const result = await tx.notificationTemplate.update({ where: { id }, data: parsed.data });
+    const result = await tx.notificationTemplate.update({ where: { id }, data: { ...parsed.data, ...(nameTyped ? { metaTemplateBody: null, metaTemplateButton: null } : {}) } });
     await writeAudit(tx, {
       entityType: "NotificationTemplate",
       entityId: id,

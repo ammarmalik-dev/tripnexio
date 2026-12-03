@@ -13,6 +13,8 @@ export interface SendEmailInput {
   attachments?: EmailAttachment[];
   /** Optional illustration + heading + status pill above the message (client corrections 2026-10-05). */
   hero?: EmailHero | null;
+  /** Client 3 Dec — a reminder carries a small "Stop reminders" button at the bottom. */
+  stopRemindersUrl?: string | null;
 }
 
 export interface SendEmailResult {
