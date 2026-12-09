@@ -254,7 +254,10 @@ export async function createLeadFromSubmission(input: CreateLeadInput): Promise<
         data: {
           source: source ?? "Website",
           reference,
-          details: { ...safeDetails, passengerIds, completedFromDraft: true } as Prisma.InputJsonValue,
+          // Client 9 Dec — the lead counts from its submission (lists are newest first), not from the old draft; the
+          // draft's own time stays in details.
+          createdAt: new Date(),
+          details: { ...safeDetails, passengerIds, completedFromDraft: true, draftStartedAt: draft.createdAt.toISOString() } as Prisma.InputJsonValue,
           ...(await leadListFacts(tx, { ...safeDetails, passengerIds }, serviceType)),
           customerToken: draft.customerToken ?? customerToken,
           serviceStatusId: draft.serviceStatusId ?? (await getInitialServiceStatusId(tx, serviceType, "LEAD")),

@@ -30,8 +30,9 @@ export const itinerarySegmentSchema = z.object({
   departTerminal: optionalText(60),
   arriveTerminal: optionalText(60),
   notes: optionalText(300),
-  /** Client doc 16 Nov (A9) — a round-trip quote marks its return sectors; absent = outbound. */
-  leg: z.enum(["OUTBOUND", "RETURN"]).optional(),
+  /** Client doc 16 Nov (A9) — a round-trip quote marks its return sectors; absent / blank = outbound (the form's
+   * hidden field posts "" for an outbound sector — client 9 Dec "Invalid option: expected one of OUTBOUND|RETURN"). */
+  leg: z.enum(["", "OUTBOUND", "RETURN"]).optional(),
 });
 
 export const itinerarySchema = z

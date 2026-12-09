@@ -50,7 +50,7 @@ async function createOrRefreshDraft(serviceType: ServiceType, contact: LeadConta
     const existing = await findOpenDraftLead(tx, customer.id, serviceType);
     if (existing) {
       // Refreshed silently (no audit row per "Next" click) — the CREATE row already records the draft.
-      await tx.lead.update({ where: { id: existing.id }, data: { details: draftDetails, ...(await leadListFacts(tx, draftDetails)) } });
+      await tx.lead.update({ where: { id: existing.id }, data: { details: draftDetails, ...(await leadListFacts(tx, draftDetails, serviceType)) } });
       return { leadId: existing.id, outcome: "updated" as const };
     }
 
@@ -63,7 +63,7 @@ async function createOrRefreshDraft(serviceType: ServiceType, contact: LeadConta
         // submitted (createLeadFromSubmission), so abandoned forms never leave gaps in the sequence.
         serviceStatusId: await getInitialServiceStatusId(tx, serviceType, "LEAD"),
         details: draftDetails,
-        ...(await leadListFacts(tx, draftDetails)),
+        ...(await leadListFacts(tx, draftDetails, serviceType)),
       },
     });
     await writeAudit(tx, {

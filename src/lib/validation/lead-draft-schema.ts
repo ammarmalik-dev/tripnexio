@@ -15,7 +15,8 @@ export type DraftServiceType = (typeof DRAFT_SERVICE_TYPES)[number];
 
 /** The trip fields an abandoned draft may carry (any service form; missing ones are simply not sent). */
 // Client doc 16 Nov (F1) — New Visa's first applicant (passport, date of birth, occupation, passport expiry) is kept too.
-export const DRAFT_TRIP_FIELDS = ["destinationCountry", "airline", "travelDate", "departureTime", "processingType", "passportNumber", "dob", "occupation", "passportExpiry"] as const;
+// Client 9 Dec — a flight's sector (from / to) and return date from the first form too.
+export const DRAFT_TRIP_FIELDS = ["origin", "destination", "returnDate", "destinationCountry", "airline", "travelDate", "departureTime", "processingType", "passportNumber", "dob", "occupation", "passportExpiry"] as const;
 export type DraftTripField = (typeof DRAFT_TRIP_FIELDS)[number];
 
 /**

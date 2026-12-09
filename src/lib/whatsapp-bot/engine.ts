@@ -198,7 +198,7 @@ async function startCollecting(serviceType: ServiceType, waId: string): Promise<
 }
 
 /** Trip answers worth keeping on an abandoned WhatsApp draft (same keys the website draft keeps). */
-const BOT_DRAFT_TRIP_KEYS = ["destinationCountry", "airline", "travelDate", "processingType"] as const;
+const BOT_DRAFT_TRIP_KEYS = ["origin", "destination", "returnDate", "destinationCountry", "airline", "travelDate", "processingType"] as const;
 
 /**
  * Client doc 16 Nov (J12) — a WhatsApp request left half-way still leaves a lead: once the name and email are known
