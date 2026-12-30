@@ -156,6 +156,11 @@ async function applyAlternativeCost(tx: Tx, leadId: string, bookingId: string, o
     where: { id: quotation.id },
     data: {
       ...(vendor ? { vendorId: vendor.id } : {}),
+      // Client 30 Dec (booking 11226FL010) — sellingPrice must move to the alternative's fare together with
+      // vendorCost/margin. Margin alone was being recomputed against the new fare while sellingPrice stayed at the
+      // original one, so sellingPrice − margin (quotationCost(), used by P&L/Management Dashboard) went stale and
+      // showed the wrong vendor cost even though vendorCost itself was recorded correctly.
+      ...(offer.sellingPrice !== undefined ? { sellingPrice: offer.sellingPrice } : {}),
       ...(cost !== null ? { vendorCost: cost, ...(offer.sellingPrice ? { margin: round(offer.sellingPrice - cost) } : {}) } : {}),
     },
   });
