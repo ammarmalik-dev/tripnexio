@@ -104,7 +104,7 @@ already uses to refer to items.
 | VC8 | Package generation: hide Exit Completed/Add'l Docs/Applied to Embassy/Visa Decision before package; correct stage sequencing; passenger-wise Exit Completed / Partially Package Generated; block package without a PNR per passenger | ❌ | |
 | VC9 | Don't show Visa Delivered/Rejected/Add'l Docs before "Applied" status | ❌ | Part of status-model redesign |
 | VC10 | Cancelled booking blocks all further actions (On Hold, package, payment status, ticket, visa, RT delivery) | ❌ | |
-| VC11 | Fix Visa Change serial-number generation (duplicates/incorrect resets) | ❌ | Real reported bug — needs its own investigation |
+| VC11 | Fix Visa Change serial-number generation (duplicates/incorrect resets) | 🔍 | Checked production: no duplicate `Lead.reference` anywhere in the table, no blank reference on a completed (non-draft) Visa Change lead, and the counter (`ReferenceCounter`/`nextLeadReference()`) is atomic/race-safe by design (P07). The one thing that could look "wrong": the monthly sequence is shared across all 6 services on purpose, so Visa Change numbers aren't contiguous (e.g. VC027, VC028, VC029 then next VC lead jumps ahead) — that's existing locked behaviour, not a bug. Need a concrete example booking/reference from the client to find an actual defect, same as C-X1. |
 | VC12 | Additional documents: pick from Document Master List, show names in CRM, email with upload link, staff validates, then resubmit → Visa Decision; enforce the full sequence | ❌ | |
 | VC13 | Confirmed quotation also visible inside Booking section (not just Quotation module) | ❌ | |
 | VC14 | Passenger-wise partial Visa Upload in CRM | ❌ | |
