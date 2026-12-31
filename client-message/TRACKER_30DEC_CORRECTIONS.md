@@ -51,7 +51,7 @@ already uses to refer to items.
 | F10.B | Ticket-issued cancellation: mandatory sequence before refund is raised (see F5.A) | ❌ | |
 | F10.C | Ticket-not-issued: refund goes direct, no airline-cancel step needed | ⚠️ | Already true for pre-ticket Special Fare refunds per P16 — verify it matches exactly |
 | F10.D | Bank transfer refund: confirmation states Airline vs TripNexio origin + bank-details link w/ warning; collect Bank Name/Holder/Account/IFSC/Branch (staff can enter manually too); ack message; show in Refund Management; staff enters Txn ID; confirm with Refund ID, "12 hours" wording | ⚠️ | `bankTransactionRef`/`bankTransactionDate` exist; bank-details-submission-link flow, the two ack messages and "12 hours" wording need checking |
-| F11.A/B | Vendor Cost/Selling Price/Profit/Vendor Liability stay consistent across booking, P&L, Dashboard; additional payment must NOT reduce Vendor Cost (reference bug: booking 11226FL010, Vendor Cost showing 4 instead of 5) | ❌ | This is a real reported bug — needs a direct fix + regression test on that exact booking |
+| F11.A/B | Vendor Cost/Selling Price/Profit/Vendor Liability stay consistent across booking, P&L, Dashboard; additional payment must NOT reduce Vendor Cost (reference bug: booking 11226FL010, Vendor Cost showing 4 instead of 5) | ✅ | Fixed and deployed 31 Dec: an accepted alternative flight was updating vendorCost/margin but never the quotation's own sellingPrice, so P&L (sellingPrice − margin) went stale. Also affects F11.C's scenario rules only partly — see below. |
 | F11.C | Scenario-wise profit rules (airline full-refund reverses profit + gateway loss separately; airline reschedule keeps profit; customer reschedule/cancellation charges count as profit) | ❌ | No such profit-scenario logic yet |
 | F12 | Cancelled booking GST/P&L: zero GST+vendor-liability on full pre-issue cancellation; refund ≠ expense; gateway-charge-as-loss only if absorbed; retained charges = revenue; partial cancellation recalculates only affected passengers; GST stays Admin-configured | ❌ | |
 | F13 | Round Trip/connecting: capture Outbound then Return separately with own vendor cost/fares incl. Adult/Child/Infant; segment-level records; affected-segment-only refund/P&L | ❌ | `leg: RETURN` exists (A9, just fixed 9 Dec) but per-leg vendor cost/fare split doesn't |
@@ -80,7 +80,7 @@ already uses to refer to items.
 
 | # | Item | Status | Note |
 |---|---|---|---|
-| OTB1 | Restore missing payment-receipt upload option on Bank Transfer switch | ❌ | Reported regression — needs investigating why it disappeared |
+| OTB1 | Restore missing payment-receipt upload option on Bank Transfer switch | ✅ | Fixed and deployed 31 Dec: OTB was never in the shared `OFFLINE_PAYMENT_SERVICES` list that VC/VE/Special Fare already use, so the "Or pay by bank transfer" + receipt-upload card never rendered for OTB. |
 | OTB2 | Hide "Additional Docs Sent to Airline" / "OTB Approved" / "OTB Rejected" / "Additional Documents Required" before Sent to Airlines | ❌ | |
 | OTB3 | Return Ticket add-on to OTB: collect payment together; never say "issued after OTB approval" — only "issued 12 hours before departure" | 🔍 | Combined OTB+RT checkout exists (P18); exact customer wording needs checking |
 | OTB4 | Cancelled booking blocks all further processing/doc requests, every action disabled | ❌ | |
