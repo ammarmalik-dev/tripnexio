@@ -133,7 +133,7 @@ already uses to refer to items.
 
 | # | Item | Status | Note |
 |---|---|---|---|
-| NV1 | Fix Visa Validity config (currently not working); clarify it's validity days not stay duration; enable/disable per product; field cleanup (Name/Days/Status only, drop Description) | ❌ | Real reported bug on an existing Admin field |
+| NV1 | Fix Visa Validity config (currently not working); clarify it's validity days not stay duration; enable/disable per product; field cleanup (Name/Days/Status only, drop Description) | ✅ | Fixed and deployed 1 Jan: Admin → Visa Validity Types had a free-text Description field that nothing ever displayed, instead of a numeric Days field (Visa Stay Type already had Days). Added `days`, backfilled every existing row (10/30/60/90/180) from its own name, dropped `description`. Enable/disable per product already worked (the product dropdown already filters to active types). |
 | NV2 | Nationality-wise document config for all visa services; make WhatsApp bot + Manual Lead respect the same nationality/pricing rules the website already does | ⚠️ | Same underlying need as VC6 — one shared schema change |
 | NV3 | Manual Lead payment links not delivering; fix delivery + Reshare Payment Link | ❌ | Real reported bug |
 | NV4 | Show document names + descriptions everywhere (Website/Bot/CRM) consistently | 🔍 | |
