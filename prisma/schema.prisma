@@ -2353,10 +2353,12 @@ model VisaEntryType {
 
 /// Client corrections 2026-10-05 — reusable Visa Validity Type master
 /// (e.g. how long the visa stays valid for entry), chosen on New Visa products.
+/// Client 30 Dec (NV1) — this is validity days, not a free-text description (which nothing ever displayed):
+/// `days` replaced `description`, matching VisaStayType's own Name/Days/Status shape.
 model VisaValidityType {
   id           String   @id @default(cuid())
   name         String   @unique
-  description  String?
+  days         Int
   active       Boolean  @default(true)
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now())

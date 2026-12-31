@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       } else {
         const parsed = visaValidityTypeSchema.safeParse(body);
         if (!parsed.success) return { error: parsed.error.flatten().fieldErrors };
-        row = await tx.visaValidityType.create({ data: { ...parsed.data, description: parsed.data.description || null } });
+        row = await tx.visaValidityType.create({ data: parsed.data });
       }
       await writeAudit(tx, {
         entityType: VISA_MASTER_CONFIG[kind].entityType,

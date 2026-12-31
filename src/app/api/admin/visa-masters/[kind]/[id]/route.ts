@@ -11,8 +11,8 @@ interface RouteParams {
 
 /**
  * Edits a visa master row (name, days/description, order, enable/disable).
- * A stay type's days can't change while a New Visa product uses them — add a
- * new stay type instead, so existing products and prices keep their meaning.
+ * A stay or validity type's days can't change while a New Visa product uses
+ * them — add a new type instead, so existing products and prices keep their meaning.
  */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   const auth = await requirePermission("masters.manage");
@@ -46,8 +46,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         if (!(await tx.visaEntryType.findUnique({ where: { id }, select: { id: true } }))) return null;
         row = await tx.visaEntryType.update({ where: { id }, data: { ...data, ...(data.description !== undefined ? { description: data.description || null } : {}) } });
       } else {
-        if (!(await tx.visaValidityType.findUnique({ where: { id }, select: { id: true } }))) return null;
-        row = await tx.visaValidityType.update({ where: { id }, data: { ...data, ...(data.description !== undefined ? { description: data.description || null } : {}) } });
+        const existing = await tx.visaValidityType.findUnique({ where: { id } });
+        if (!existing) return null;
+        if (typeof data.days === "number" && data.days !== existing.days && (await tx.newVisaCountryConfig.count({ where: { validityTypeId: id } })) > 0) {
+          return { error: { days: ["New Visa products use this validity — add a new validity type instead of changing the days."] } };
+        }
+        row = await tx.visaValidityType.update({ where: { id }, data });
       }
       await writeAudit(tx, {
         entityType: config.entityType,

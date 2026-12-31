@@ -20,7 +20,8 @@ const base = {
 };
 
 export const visaStayTypeSchema = z.object({ ...base, days: z.number({ error: "Enter the days" }).int().min(1, "At least 1 day").max(3650) });
-export const visaValidityTypeSchema = z.object({ ...base, description: z.string().trim().max(300).nullable().optional() });
+/** Client 30 Dec (NV1) — validity days, not a free-text description; same shape as Visa Stay Type. */
+export const visaValidityTypeSchema = z.object({ ...base, days: z.number({ error: "Enter the days" }).int().min(1, "At least 1 day").max(3650) });
 /** Client doc 16 Nov (K8) — Visa Entry Type: a short code (stored on New Visa products, fixed once created) + its name. */
 export const visaEntryTypeSchema = z.object({
   ...base,

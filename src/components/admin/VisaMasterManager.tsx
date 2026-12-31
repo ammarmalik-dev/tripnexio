@@ -74,7 +74,7 @@ function MasterForm({
             disabled={saving}
           />
         ) : null}
-        {kind === "stay-types" ? (
+        {kind === "stay-types" || kind === "validity-types" ? (
           <TextField label="Days" name="vm-days" type="number" required value={values.days} onChange={(event) => setValues({ ...values, days: event.target.value })} error={errors.days?.[0]} disabled={saving} />
         ) : (
           <TextField label="Description" name="vm-description" value={values.description} onChange={(event) => setValues({ ...values, description: event.target.value })} error={errors.description?.[0]} disabled={saving} />
@@ -134,7 +134,7 @@ export function VisaMasterManager({ kind }: { kind: VisaMasterKind }) {
   const payload = (values: FormValues) => ({
     name: values.name.trim(),
     displayOrder: Number(values.displayOrder) || 0,
-    ...(kind === "stay-types" ? { days: Number(values.days) } : { description: values.description.trim() || null }),
+    ...(kind === "stay-types" || kind === "validity-types" ? { days: Number(values.days) } : { description: values.description.trim() || null }),
     ...(kind === "entry-types" && values.code !== undefined ? { code: values.code.trim() } : {}),
   });
   const sort = (list: MasterRow[]) => [...list].sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
@@ -223,7 +223,7 @@ export function VisaMasterManager({ kind }: { kind: VisaMasterKind }) {
               <tr className="border-b border-hairline text-left text-xs font-medium tracking-wide text-ink-tertiary uppercase">
                 <th className="px-4 py-3">Name</th>
                 {kind === "entry-types" ? <th className="px-4 py-3">Code · used by</th> : null}
-                <th className="px-4 py-3">{kind === "stay-types" ? "Days" : "Description"}</th>
+                <th className="px-4 py-3">{kind === "stay-types" || kind === "validity-types" ? "Days" : "Description"}</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
@@ -250,7 +250,7 @@ export function VisaMasterManager({ kind }: { kind: VisaMasterKind }) {
                         <code className="text-xs">{row.code}</code> · {row.usedIn ?? 0} {row.usedIn === 1 ? "product" : "products"}
                       </td>
                     ) : null}
-                    <td className="px-4 py-3 text-ink-secondary">{kind === "stay-types" ? row.days : (row.description ?? "—")}</td>
+                    <td className="px-4 py-3 text-ink-secondary">{kind === "stay-types" || kind === "validity-types" ? row.days : (row.description ?? "—")}</td>
                     <td className="px-4 py-3">
                       <span className={cn("rounded-full px-2.5 py-1 text-xs font-medium", row.active ? "bg-success/10 text-success" : "bg-error/10 text-error")}>
                         {row.active ? "Active" : "Disabled"}
