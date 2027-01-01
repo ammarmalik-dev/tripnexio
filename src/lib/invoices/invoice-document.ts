@@ -176,13 +176,16 @@ function configuredFeeLines(input: {
   configuredFee: number;
   description: string;
   sac: string | null;
+  /** Client 30 Dec (C-X1) — the combined fee covers every traveller on the booking/lead; Qty must say so, not always "1". */
+  passengerCount?: number;
 }): Omit<InvoiceDocumentLine, "gstAmount">[] {
   // Client doc 16 Nov (I12) — the fine (Visa Change / Extension) or the staff's extra charges get their own line in the
   // Vendor/Airline fee column, never inside the service fee.
   const fine = round2(Math.min(Math.max(Number(input.quotation?.fineOrCharges ?? 0), 0), input.serviceAmount));
   const fee = round2(Math.min(input.configuredFee, input.serviceAmount - fine));
+  const quantity = Math.max(1, input.passengerCount ?? 1);
   const lines: Omit<InvoiceDocumentLine, "gstAmount">[] = [
-    { description: input.description, sac: input.sac, quantity: 1, governmentFee: round2(input.serviceAmount - fine - fee), serviceFee: fee },
+    { description: input.description, sac: input.sac, quantity, governmentFee: round2(input.serviceAmount - fine - fee), serviceFee: fee },
   ];
   if (fine > 0) lines.push({ description: FINE_AS_FEE_SERVICES.includes(input.serviceType) ? "Fine" : "Extra charges", sac: input.sac, quantity: 1, governmentFee: fine, serviceFee: 0 });
   return lines;
@@ -304,6 +307,8 @@ export async function buildPaymentInvoiceDocument(paymentId: string): Promise<In
         quotation: payment.purpose === "EXTRA" ? null : (lead.quotations[0] ?? null),
         serviceAmount,
         configuredFee: snapshotFee,
+        // Client 30 Dec (C-X1) — an extra/fare-diff payment is its own one-off charge, not per traveller.
+        passengerCount: payment.purpose === "EXTRA" ? 1 : payment.booking._count.passengers,
         description: payment.purpose === "EXTRA" ? (payment.description ?? "Extra Payment") : defaultDescription,
         sac,
       })
@@ -409,7 +414,7 @@ export async function buildQuotationInvoiceDocument(quotationId: string): Promis
   const configured = await serviceInvoiceFee(lead.serviceType, lead.paxCount ?? 1);
   const lines = withGst(
     configured.fee !== null
-      ? configuredFeeLines({ serviceType: lead.serviceType, quotation, serviceAmount: sellingPrice, configuredFee: configured.fee, description, sac })
+      ? configuredFeeLines({ serviceType: lead.serviceType, quotation, serviceAmount: sellingPrice, configuredFee: configured.fee, description, sac, passengerCount: lead.paxCount ?? 1 })
       : priceLines({ serviceType: lead.serviceType, quotation, serviceAmount: sellingPrice, defaultDescription: description, sac }),
     0
   );

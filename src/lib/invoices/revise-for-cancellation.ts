@@ -47,7 +47,11 @@ export function reviseForCancelledPassengers(
         return { ...line, quantity: keep, governmentFee: round2(line.governmentFee * factor), serviceFee: round2(line.serviceFee * factor) };
       }
       if (perType) return line;
-      return { ...line, governmentFee: round2(line.governmentFee * ratio), serviceFee: round2(line.serviceFee * ratio) };
+      // Client 30 Dec (C-X1) — the combined service-fee line's Qty is the traveller count it covers (quantity ===
+      // total), so after a partial cancellation it drops to the remaining travellers too, same as its prorated fee.
+      // A flat one-off line (Fine / Extra charges, always quantity 1) is left alone.
+      const quantity = line.quantity === total ? remaining : line.quantity;
+      return { ...line, quantity, governmentFee: round2(line.governmentFee * ratio), serviceFee: round2(line.serviceFee * ratio) };
     })
     .filter((line) => line.quantity > 0 || line.governmentFee + line.serviceFee > 0);
 

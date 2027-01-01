@@ -4,6 +4,7 @@ import { db } from "../db";
 import { writeAudit } from "../audit/log";
 import { getTaxFeeRates } from "../settings/tax-fee-config";
 import { unpaidAcceptedProtectionPlans } from "./create-payment";
+import { notifyPaymentLinkReady } from "./notify-payment-link";
 
 function roundToPaise(value: number): number {
   return Math.round(value * 100) / 100;
@@ -47,7 +48,7 @@ export async function createPendingBankTransferPayment(input: {
     gstRate,
   });
 
-  return db.$transaction(async (tx) => {
+  const created = await db.$transaction(async (tx) => {
     const created = await tx.payment.create({
       data: {
         bookingId: booking.id,
@@ -77,4 +78,9 @@ export async function createPendingBankTransferPayment(input: {
 
     return created;
   });
+  // Client 30 Dec (C-P3) — unlike the gateway path, this never told the customer a payment was waiting at all; its
+  // variables only ever build the /pay/<token> page link, never the gateway's own raw link, so it fits a bank
+  // transfer payment exactly as-is.
+  await notifyPaymentLinkReady(created.id);
+  return created;
 }

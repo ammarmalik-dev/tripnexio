@@ -31,7 +31,7 @@ already uses to refer to items.
 | F1.3 | Fix WhatsApp ticket download button; remove "No Thanks"; centre Track Status/Browse Services; green "Completed" | ❌ | |
 | F1.4 | Email: Important Information / Disclaimer as separate headings, opening line visually separated | ✅ | `src/lib/email/delivery-blocks.ts` (unit 7, 16 Nov) |
 | F1.5 | Unpaid quotations: 2 reminders, then expiry notice, then stop | 🔍 | Flight quote reminder cadence exists but schedule (2 reminders then stop) needs checking against new automation spec below |
-| F1.6 | Manual lead: auto-notify customer with payment options; staff can switch payment method for fixed-rate services only | ❌ | No payment-method-switch endpoint found |
+| F1.6 | Manual lead: auto-notify customer with payment options; staff can switch payment method for fixed-rate services only | 🔍 | The auto-notify part is fixed (see NV3/C-P3 — Manual Lead's payment link/bank-transfer notice was being dropped). Correction to the earlier note: a payment-method-switch endpoint does exist (`/api/bookings/[id]/payment-method`, gateway ↔ bank transfer) and works, but it isn't restricted to fixed-rate services specifically — needs client confirmation on whether that restriction is actually wanted. |
 | F2.1 | Separate PNR field per passenger | 🔍 | `pnr` may be booking-level only — check schema |
 | F2.2 | OCR + document validation for tickets/passports/visa/route | 🔍 | `src/lib/ocr/cross-check.ts` exists for passport/ticket/visa; "Route" cross-check unclear |
 | F2.3 | Service Details: show route (DEL–DXB) + One Way/Round Trip, return date below; no full airline name (keep for OTB) | ❌ | |
@@ -74,7 +74,7 @@ already uses to refer to items.
 | RT5 | OCR-approved document → auto "Validated"; never re-validate an approved document | 🔍 | |
 | RT6 | Block direct refund after Sent to Airlines; partial cancellation auto-updates passenger status everywhere; no doc/ticket actions for cancelled passengers | ⚠️ | Outcome-based passenger status exists; the specific refund-block-after-Sent-to-Airlines rule needs checking |
 | RT7 | Fix button/link redirection — Track Booking/View Details/Pay Now currently all go to the payment page, on website + portal + WhatsApp + notifications | ❌ | This was reported fixed in the 16 Nov unit (M3) for the status-template links; client says it's still happening for these specific buttons — needs re-checking end to end |
-| RT8 | Manual lead → auto payment-method notification; staff can switch method for fixed-rate services only | ❌ | Same as F1.6 — one shared fix |
+| RT8 | Manual lead → auto payment-method notification; staff can switch method for fixed-rate services only | 🔍 | Same as F1.6 — one shared fix |
 
 ## OTB — Payment, Booking Status & Workflow Controls
 
@@ -86,7 +86,7 @@ already uses to refer to items.
 | OTB4 | Cancelled booking blocks all further processing/doc requests, every action disabled | ❌ | |
 | OTB5 | Partial cancellation: active passengers unaffected, cancelled ones excluded from doc-pending checks | ⚠️ | Same underlying fix as RT6/F7 — one shared piece of work |
 | OTB6 | Once OTB Approved, disable direct refund (must go through cancellation/refund workflow) | ❌ | |
-| OTB7 | Manual lead payment-method rules (same as F1.6/RT8) | ❌ | Shared fix |
+| OTB7 | Manual lead payment-method rules (same as F1.6/RT8) | 🔍 | Shared fix |
 | OTB8 | Processing-time UI: Normal/Express pulled from airline's Admin TAT, working-hours calc (10am–6pm IST, Sun+holidays excluded), dynamic completion date/time shown on country+date selection; replace the fixed "5:00 PM" message with a clear dynamic one | ⚠️ | Working-calendar TAT calc exists (`src/lib/calendar/working-calendar.ts`, P18 airline TAT); the specific UI message replacement is pending |
 | OTB9 | Disable all actions once Approved/Rejected/Cancelled | ❌ | |
 
@@ -135,7 +135,7 @@ already uses to refer to items.
 |---|---|---|---|
 | NV1 | Fix Visa Validity config (currently not working); clarify it's validity days not stay duration; enable/disable per product; field cleanup (Name/Days/Status only, drop Description) | ✅ | Fixed and deployed 1 Jan: Admin → Visa Validity Types had a free-text Description field that nothing ever displayed, instead of a numeric Days field (Visa Stay Type already had Days). Added `days`, backfilled every existing row (10/30/60/90/180) from its own name, dropped `description`. Enable/disable per product already worked (the product dropdown already filters to active types). |
 | NV2 | Nationality-wise document config for all visa services; make WhatsApp bot + Manual Lead respect the same nationality/pricing rules the website already does | ⚠️ | Same underlying need as VC6 — one shared schema change |
-| NV3 | Manual Lead payment links not delivering; fix delivery + Reshare Payment Link | ❌ | Real reported bug |
+| NV3 | Manual Lead payment links not delivering; fix delivery + Reshare Payment Link | ✅ | Root cause: `/api/leads/manual/route.ts` sent the lead's "request received" message *before* its Booking (and payment page link) existed, unlike every other intake route — the booking-aware resend that followed, once staff actually created the payment, was then silently dropped by the 2-minute duplicate-message guard, so the customer never got a working link. Fixed by deferring that notice the same way the website/WhatsApp intake routes already do (`deferLeadReceivedNotice`) for New Visa/OTB/Return Ticket manual leads. Reshare Payment Link ("Resend to customer" on the Lead/Booking page, `/api/payments/[id]/resend-link`) already existed from an earlier unit (16 Nov) and works correctly. |
 | NV4 | Show document names + descriptions everywhere (Website/Bot/CRM) consistently | 🔍 | |
 | NV5 | Notifications show actual Visa Category (not generic "New Visa"); show chosen processing category + expected completion from Admin TAT, consistently across confirmation/payment/later notifications | ❌ | |
 | NV6 | Add Super Express as a third processing tier (alongside Normal/Express), Admin-configurable (enable/disable, TAT, extra price), shown only when enabled, own icon | ❌ | No `SUPER_EXPRESS` anywhere in code — net-new feature |
@@ -240,9 +240,9 @@ already uses to refer to items.
 ### Payment & bank transfer
 | # | Item | Status |
 |---|---|---|
-| C-P1 | Manual lead payment = same customer-comms workflow as website | ❌ | Same theme as F1.6/RT8/OTB7 |
+| C-P1 | Manual lead payment = same customer-comms workflow as website | 🔍 | Same theme as F1.6/RT8/OTB7 — the delivery gap is fixed (NV3/C-P3) |
 | C-P2 | Online + Bank Transfer switch, including post-quotation | 🔍 |
-| C-P3 | Fix manual-lead payment-link delivery (WhatsApp+email) + CRM visibility; Offline Payment shouldn't vanish after link generation | ❌ | Real reported bug |
+| C-P3 | Fix manual-lead payment-link delivery (WhatsApp+email) + CRM visibility; Offline Payment shouldn't vanish after link generation | ✅ | Same delivery root cause as NV3 (fixed there). Separately found and fixed: a Bank Transfer payment created on a Manual Lead (`createPendingBankTransferPayment`) never notified the customer at all (email+WhatsApp) — only the gateway path did; now both send the same payment-page link. CRM visibility (Lead/Booking page always shows the current pending payment, with Copy/Resend) and the Bank Transfer option itself already don't vanish after a gateway link is created — `PaymentLinkAction.tsx`'s "Switch to bank transfer"/"Switch to online link" button stays available on any unpaid payment. |
 | C-P4 | Customer can switch payment method pre-completion + bank-transfer-savings banner | 🔍 |
 | C-P5 | Bank Transfer in CRM sidebar w/ Approve/Reject + a tracking table (submissions/approvals/rejections/txn/reasons) | 🔍 | Bank-transfer approval exists (P03); dedicated sidebar/tracking table needs checking |
 | C-P6 | Notify on slip requested/uploaded/approved/rejected | 🔍 |
@@ -310,7 +310,7 @@ already uses to refer to items.
 
 | # | Item | Status |
 |---|---|---|
-| C-X1 | Show actual PAX count on invoice (not an off-by-one quantity bug) | ❌ | Real reported bug |
+| C-X1 | Show actual PAX count on invoice (not an off-by-one quantity bug) | ✅ | Root cause found from the client's 1 Jan invoice screenshot (booking 11226VI024, 2 pax, invoice showed Qty 1): whenever a service has an Admin-configured invoice service fee, `configuredFeeLines()` (`src/lib/invoices/invoice-document.ts`) combined the whole service fee into one line hard-coded to Qty 1, discarding the real per-passenger breakdown. Fixed to use the booking's/lead's actual passenger count as Qty (an extra/fare-diff payment stays Qty 1, it's a one-off charge); a partial cancellation now also drops that Qty to the remaining travellers (`src/lib/invoices/revise-for-cancellation.ts`). Invoices render on demand from stored data (not cached), so this is correct immediately on deploy for every past and future invoice — no data correction needed. |
 | C-X2 | Passenger-wise refund using actual Adult/Child fare (same engine fix as C-R6) | ⚠️ | |
 | C-X3 | Staff can manually edit a calculated refund amount; no remarks forced on edited/partial invoices | ❌ |
 | C-X4 | Manual invoice button for Other Services (name/mobile/email/vendor/description/vendor fee/service fee/GST) | ❌ |

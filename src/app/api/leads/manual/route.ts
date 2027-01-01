@@ -4,7 +4,7 @@ import { manualOtbTripError } from "@/lib/otb/manual-trip-check";
 import { createLeadDocumentSlots } from "@/lib/documents/lead-document-slots";
 import type { NextRequest } from "next/server";
 import { manualLeadSchema, isFixedRateService } from "@/lib/validation/manual-lead-schema";
-import { createLeadFromSubmission, type LeadPassengerInput } from "@/lib/leads/create-lead";
+import { createLeadFromSubmission, notifyLeadReceived, type LeadPassengerInput } from "@/lib/leads/create-lead";
 import { createAutoCheckout } from "@/lib/checkout/create-auto-checkout";
 import { manualLeadServiceDetails, previewManualLeadPrice } from "@/lib/leads/manual-lead-pricing";
 import type { DirectPaymentPrice } from "@/lib/checkout/lead-direct-payment";
@@ -106,12 +106,18 @@ export async function POST(request: NextRequest) {
     resolvedPrice = price;
   }
 
+  // Client 30 Dec (NV3/C-P3) — New Visa/OTB/Return Ticket get their Booking (and its customerToken) right below, same
+  // as the public website flow; sending the "request received" notice before that existed gave it a blank/Track-page
+  // link, and the proper one that follows (once staff creates the payment) was then silently dropped as a duplicate
+  // within 2 minutes — the customer ended up with no working payment link at all.
+  const deferLeadReceivedNotice = isFixedRateService(data.serviceType);
   const result = await createLeadFromSubmission({
     serviceType: data.serviceType,
     source: data.source,
     createdBy: { id: session.id, name: session.name },
     contact: { fullName: data.fullName, mobile: data.mobile, email: data.email ?? "" },
     passengers,
+    deferLeadReceivedNotice,
     details: {
       travelDate: data.travelDate || undefined,
       travelers: String(travelerCount),
@@ -155,6 +161,9 @@ export async function POST(request: NextRequest) {
       pricingNote = checkoutError instanceof Error ? checkoutError.message : "Couldn't apply the coupon.";
     }
   }
+  // The deferred notice is only ever sent once nothing else will carry a working payment link for this lead —
+  // staff's own "Create Payment Link" / "Bank Transfer" action sends that once a booking exists.
+  if (deferLeadReceivedNotice && !bookingId) await notifyLeadReceived(result.leadId);
 
   return jsonSuccess({ ...result, bookingId, requiresQuotation: !bookingId, pricingNote }, 201);
 }
